@@ -1,6 +1,7 @@
 import CRNT.Design.ActivityRows
 import CRNT.Design.AffineRatioClosure
 import CRNT.Design.ComplexCorank
+import CRNT.Design.RatioGrid
 import CRNT.Examples.RatioClosure
 import CRNT.Examples.RatioIncompleteness
 
@@ -218,3 +219,71 @@ example (A : (Fin 3 → ℝ) → Fin 2 → ℝ) (c : Fin 3 → ℝ)
 /-- info: 'CRNT.Examples.RatioIncompleteness.seeded_complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Examples.RatioIncompleteness.seeded_complete
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.Certificate.sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.Certificate.sound
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.lift_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.lift_iff
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.cross_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.cross_iff
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.sound
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.complete
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.weighted' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.weighted
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.bracket' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.bracket
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.infeasible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.infeasible
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.infeasible_complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.infeasible_complete
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.grid_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.grid_iff
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.exhaustive' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.exhaustive
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.reference_free' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.reference_free
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.certificate_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.certificate_iff
+
+open CRNT.RatioClosure.RealCertificate MvPolynomial
+
+example (n : ℕ) : GridCheck (C 1 : MvPolynomial (Fin 1) ℝ) n := by
+  refine ⟨_, Bound.const 1, 2, by decide, fun _ => ?_⟩
+  norm_num
+
+example : ¬ GridCheck (X 0 : MvPolynomial (Fin 1) ℝ) 0 := by
+  intro h
+  exact (grid_iff _ _).mp h 0 (by simp) (by simp)
+
+/-- A repeated root may need a power even without auxiliary squares. -/
+example : Certificate (fun _ : Fin 1 => (X 0 - C 1 : MvPolynomial (Fin 1) ℝ) ^ 2)
+    (X 0 - C 1) := by
+  refine ⟨1, 0, fun _ => 0, fun _ => 1, ?_⟩
+  simp

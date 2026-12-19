@@ -201,6 +201,61 @@ class RatioClosureCLI(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
     @unittest.skipUnless(importlib.util.find_spec("z3"), "optional z3-solver")
+    def test_weighted_squares_and_search_limit(self):
+        data = json.loads((FIXTURES / "squares.json").read_text())
+        self.assertEqual(self.run_case(data, "--factors")["factorCertificates"], [])
+        weak = self.run_case(data, "--certify", "--degree", "0")
+        self.assertTrue(all("unknown" in q for q in weak["crossCertificates"]))
+        answer = self.run_case(data, "--certify")
+        self.assertEqual(answer["witness"], ["1", "1"])
+        self.assertEqual(len(answer["crossCertificates"]), 2)
+        for result in answer["crossCertificates"]:
+            self.assertEqual({t["kind"] for t in result["terms"]},
+                             {"positive", "balance", "square"})
+
+    @unittest.skipUnless(importlib.util.find_spec("z3"), "optional z3-solver")
+    def test_varying_and_monomial_queries(self):
+        data = {"numSpecies": 2, "reactions": [
+            reaction([1, 0], [0, 0]), reaction([0, 1], [1, 1])],
+            "queries": [{"numerator": [1, 0], "denominator": [0, 1]},
+                        {"numerator": [1, 0], "denominator": [0, 0]}]}
+        fixed, free = self.run_case(data, "--certify", "--degree", "3")["crossCertificates"]
+        self.assertIn("terms", fixed)
+        self.assertIn("unknown", free)
+        self.assertIn("ratio:1", self.run_case(data, "--decide")["varying"])
+
+    @unittest.skipUnless(importlib.util.find_spec("z3"), "optional z3-solver")
+    def test_lean_certificate_replay(self):
+        cases = [(json.loads((FIXTURES / "squares.json").read_text()), "theorem fixed_1"),
+                 ({"numSpecies": 1, "reactions": [reaction([0], [2]), reaction([2], [1])]},
+                  "RealCertificate.bracket"),
+                 ({"numSpecies": 1, "reactions": [reaction([0], [1]), reaction([1], [0]),
+                                                    reaction([2], [3])]}, "theorem infeasible")]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "CheckSquares.lean"
+            for data, expected in cases:
+                source = subprocess.check_output([sys.executable, str(SCRIPT), "--lean-certify"],
+                                                 input=json.dumps(data), text=True)
+                self.assertIn(expected, source)
+                if expected == "theorem infeasible":
+                    self.assertNotIn("theorem fixed_", source)
+                else:
+                    self.assertIn("theorem fixed_0", source)
+                path.write_text(source)
+                proc = subprocess.run(["lake", "env", "lean", str(path)], cwd=ROOT,
+                                      capture_output=True, text=True, timeout=120)
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            # A wrong rate invalidates the polynomial identity even if Z3
+            # originally found a certificate for the unmodified network.
+            bad = source.replace("![1, 1, 1]", "![1, 3, 1]")
+            self.assertNotEqual(bad, source)
+            path.write_text(bad)
+            proc = subprocess.run(["lake", "env", "lean", str(path)], cwd=ROOT,
+                                  capture_output=True, text=True, timeout=120)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("error:", proc.stdout + proc.stderr)
+
+    @unittest.skipUnless(importlib.util.find_spec("z3"), "optional z3-solver")
     def test_decisions_match_complete_closure(self):
         for name in ("remark35", "envz"):
             data = json.loads((FIXTURES / f"{name}.json").read_text())

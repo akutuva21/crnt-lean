@@ -1,2 +1,2 @@
-# Optional independent polynomial checks for ratio_closure.py --decide.
+# Optional independent polynomial checks for ratio_closure.py --decide, --certify and --lean-certify.
 z3-solver==5.5.0.0

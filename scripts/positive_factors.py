@@ -87,16 +87,10 @@ def search(matrix, rows):
     return list(found.values())
 
 
-def lean_source(data, proofs, witness):
+def lean_network(data, witness, module="CRNT.Design.PositiveFactor"):
     """Render only validated numerical inputs. No free-form labels enter Lean."""
-    if not proofs:
-        raise ValueError("no positive factor certificate to export")
-
     def vector(xs):
         return "![" + ", ".join(map(str, xs)) + "]"
-
-    def monomial(powers):
-        return " * ".join(f"x {i} ^ {p}" for i, p in enumerate(powers) if p) or "1"
 
     n = data["numSpecies"]
     reactions = data["reactions"]
@@ -104,7 +98,7 @@ def lean_source(data, proofs, witness):
     src = vector(vector(r["source"]) for r in reactions)
     dst = vector(vector(r["target"]) for r in reactions)
     rates = vector(Fraction(r["rate"]) for r in reactions)
-    out = [f"""import CRNT.Design.PositiveFactor
+    out = [f"""import {module}
 
 namespace GeneratedRatio
 open CRNT
@@ -140,6 +134,22 @@ theorem field (x : Concentration (Fin {n})) (s : Fin {n}) :
     fin_cases s
     all_goals norm_num [{expand}]
 """)
+    return out, expand
+
+
+def lean_source(data, proofs, witness):
+    """Render only validated numerical inputs. No free-form labels enter Lean."""
+    if not proofs:
+        raise ValueError("no positive factor certificate to export")
+
+    def vector(xs):
+        return "![" + ", ".join(map(str, xs)) + "]"
+
+    def monomial(powers):
+        return " * ".join(f"x {i} ^ {p}" for i, p in enumerate(powers) if p) or "1"
+
+    n = data["numSpecies"]
+    out, expand = lean_network(data, witness)
     for i, proof in enumerate(proofs):
         p = " + ".join(f"({t['coefficient']} : ℝ) * ({monomial(t['powers'])})"
                        for t in proof["cofactor"])

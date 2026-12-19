@@ -281,7 +281,7 @@ def analyze(data, factors=False, lean=False):
     return result
 
 
-def decide(data, timeout_ms):
+def decide(data, timeout_ms, feasibility_only=False):
     """Independent polynomial queries, with no closure or reference assumptions."""
     try:
         import z3
@@ -337,6 +337,8 @@ def decide(data, timeout_ms):
     if status == "unknown":
         return {"feasibility": "unknown", "reason": witness, "complete": False}
 
+    if feasibility_only:
+        return {"feasibility": "feasible", "witness": point(witness, x)}
     both = system + equations(y)
     answer = {"feasibility": "feasible", "witness": point(witness, x),
               "acr": {}, "crr": [], "ratios": {}, "varying": {}, "unknown": {}}
@@ -370,14 +372,48 @@ def decide(data, timeout_ms):
     return answer
 
 
+def certify(data, args):
+    from ratio_certificates import exclude, render, search
+    n, ref, matrix = columns(data)
+    queries = data.get("queries")
+    if "queries" not in data:
+        pairs = [(unit(n, i), (0,) * n) for i in range(n)]
+    elif isinstance(queries, list) and queries:
+        pairs = [(exponents(q["numerator"], n), exponents(q["denominator"], n))
+                 for q in queries]
+    else:
+        raise ValueError("expected a nonempty queries array")
+    if ref is not None:
+        if not stationary(matrix, ref):
+            raise ValueError("reference is not a steady state")
+        answer = {"feasibility": "feasible", "witness": list(map(str, ref))}
+    else:
+        answer = decide(data, args.timeout_ms, feasibility_only=True)
+    if answer["feasibility"] == "infeasible":
+        proof = exclude(n, matrix, args.degree, args.timeout_ms)
+        if args.lean_certify:
+            return render(data, [proof], None, matrix)
+        answer["exclusionCertificate"] = proof
+        return answer
+    results = search(n, matrix, pairs, args.degree, args.timeout_ms)
+    if args.lean_certify:
+        return render(data, results, answer.get("witness"), matrix)
+    answer["crossCertificates"] = results
+    return answer
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", nargs="?", type=Path, help="JSON input (default stdin)")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--factors", action="store_true", help="seed closure by positive cancellation")
     mode.add_argument("--lean-factors", action="store_true", help="emit Lean proofs of factor seeds")
+    mode.add_argument("--certify", action="store_true", help="search for two-copy identities")
+    mode.add_argument("--lean-certify", action="store_true", help="emit Lean two-copy proofs")
+    parser.add_argument("--degree", type=int, default=2, choices=range(0, 9),
+                        help="maximum multiplier degree for certificate search (default 2)")
     mode.add_argument("--decide", action="store_true",
-                        help="use independent Z3 queries for positive feasibility and ratios")
+                      help="use independent Z3 queries for positive feasibility and ratios")
     parser.add_argument("--timeout-ms", type=int, default=10000,
                         help="time limit per solver check (default 10000 ms)")
     args = parser.parse_args()
@@ -385,8 +421,12 @@ def main():
         parser.error("timeout must be a positive 32-bit millisecond count")
     try:
         data = json.loads(args.file.read_text() if args.file else sys.stdin.read())
+        if args.certify or args.lean_certify:
+            answer = certify(data, args)
+            print(answer if args.lean_certify else json.dumps(answer, indent=2))
+            return
         if isinstance(data, dict) and "queries" in data and not args.decide:
-            raise ValueError("custom queries require --decide")
+            raise ValueError("custom queries require --decide, --certify or --lean-certify")
         answer = decide(data, args.timeout_ms) if args.decide else analyze(
             data, args.factors or args.lean_factors, args.lean_factors)
         print(answer if args.lean_factors else json.dumps(answer, indent=2))

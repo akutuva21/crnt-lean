@@ -185,6 +185,125 @@ default timeout is 10,000 ms **per check**, adjustable via `--timeout-ms`.
 This mode can be expensive and does not enumerate all possible exponent
 vectors. No total concentrations or compatibility class constraints are imposed.
 
+## General completeness for a specified monomial ratio
+
+The results below apply to arbitrary finite mass-action networks with fixed
+positive rates. Fix two complexes a and b, even if neither occurs in the
+network. For two concentrations x and z write
+
+    D(x,z) = xᵃ zᵇ − zᵃ xᵇ.
+
+The ratio is fixed on a nonempty positive steady-state set exactly when that
+set is nonempty and D vanishes on every pair of its points. This avoids
+guessing the constant, which may be irrational. The following results use
+the namespace `CRNT.RatioClosure.RealCertificate`.
+
+| Result | What Lean proves | Limitation |
+|---|---|---|
+| [`reference_free`](../CRNT/Design/RatioGrid.lean) | An unconditional equivalence expressed entirely with grids and polynomial bounds | Infinitely many radii and unbounded resolution |
+| [`certificate_iff`](../CRNT/Design/RealRatioCertificate.lean) | Reduction to existence of a finite real radical identity and absence of an infeasibility identity | Assumes two instances of the real Nullstellensatz |
+| [`weighted` and `of_cross`](../CRNT/Design/RealRatioCertificate.lean) | Concrete identities imply cross equality, and feasibility gives a fixed ratio | The executable search uses a limited set of templates |
+
+These results concern each specified pair of natural exponent vectors. They
+do not enumerate the full space of real affine log invariants. The earlier
+zero-residual theorem covers that larger space under its own hypotheses.
+
+### Why the reduction is exact
+
+For each concentration coordinate introduce an auxiliary variable u and the
+equation xᵢuᵢ² = 1. Every real solution has xᵢ > 0. Every positive xᵢ admits
+uᵢ = 1/√xᵢ. The theorem `lift_iff` proves this equivalence, and `cross_iff`
+uses the actual mass-action polynomials for both copies. Denote the lifted
+equations by F = 0, and the polynomial to be tested by p. For the ratio test
+use p = D. To exclude positive steady states use one copy and p = 1.
+
+**Finite identities.** The [real Nullstellensatz](https://www.mi.uni-koeln.de/opt/wp-content/uploads/2015/06/laurent_vallentin_sdo_2012_05.pdf#page=222)
+gives the mathematical converse to the following certificate check. Exhibit
+a natural m and polynomials gⱼ and qᵢ satisfying
+
+    p^(2m) + Σⱼ gⱼ² = Σᵢ qᵢ Fᵢ.
+
+At a common zero of F the right side vanishes, so p vanishes. Lean proves
+`Certificate.sound` directly. The external theorem enters `complete`,
+`infeasible_complete` and `certificate_iff` as an explicit premise.
+No new Lean axiom is declared. In particular a failed search for an identity
+with p = 1 cannot certify feasibility.
+
+**Unconditional grid criterion.** Introduce one more variable t and form
+
+    V = (t p − 1)² + Σᵢ Fᵢ².
+
+A real zero of V is exactly a counterexample to the implication F = 0 ⇒ p = 0,
+together with t = 1/p. On the cube of sup norm at most n, `Bound` certifies
+both a value bound and a Lipschitz bound A for V. It uses absolute values of
+constants, adds bounds for sums and multiplies the bound by n + 1 for each
+multiplication by a variable. For positive integer k test every grid point
+with coordinates −n + j/k, 0 ≤ j ≤ 2nk. Require |V| > A/k at each point.
+Rounding down moves any point by at most 1/k, so this check excludes zeros.
+Conversely, on a zero-free cube |V| has a strictly positive minimum and some
+finite k suffices. Lean proves both implications in `grid_iff`.
+
+Thus the two-copy check must succeed at every radius. For existence, some
+single-copy cube must have **no** successful grid check at any resolution.
+This is stronger than a failed check at one k. The theorem gives no finite
+global stopping rule. The grid argument is independent of the real
+Nullstellensatz and is not the algorithm used by the CLI.
+
+### Search for independently checkable proofs
+
+After installing the optional solver as above, run
+
+```sh
+lake build CRNT.Design.RealRatioCertificate
+.lake/ratio-solver/bin/python scripts/ratio_closure.py --certify test/ratio_closure/squares.json
+.lake/ratio-solver/bin/python scripts/ratio_closure.py --lean-certify test/ratio_closure/squares.json > /tmp/Squares.lean
+lake env lean /tmp/Squares.lean
+```
+
+The [search](../scripts/ratio_certificates.py) avoids auxiliary variables.
+It matches coefficients using exact linear constraints for
+
+    P D^(2m) + R + q · (F(x), F(z)) = 0,
+
+where F here is the original vector field. P has nonnegative coefficients
+summing to one. R is a nonnegative combination of monomials times squares
+of 1, variable differences, differences from 1, or expressions u + v − 2
+for distinct variables. The multipliers q may have either sign. On positive
+points P > 0 and R ≥ 0. Setting D = 1 and using one copy instead yields
+a certificate of infeasibility. Python rechecks the coefficients as fractions.
+The generated Lean proofs expand the original reaction sums and verify the
+identity independently of Z3.
+
+The [squares fixture](../test/ratio_closure/squares.json) has balances
+x((x − 1)² + (y − 1)²) and zero. The old searches stall. With z = (u,v),
+the first coordinate proof follows from
+
+    2u F₁(x,y) + 2x F₁(u,v)
+      = xu ((x − u)² + (x + u − 2)² + 2(y − 1)² + 2(v − 1)²).
+
+The multiplier xu is strictly positive. The other coordinate follows by
+exchanging the roles of the squared differences. Lean checks both and a
+positive witness (1,1).
+
+- The default queries are the individual species. A nonempty `queries`
+  array replaces them with the specified ratios. `--degree` bounds monomial
+  multipliers, including those on squares, from 0 through 8 (default 2).
+  The search tries m = 1 and 2 with a 50,000-column limit. For the balance
+  y − x, proving x/y fixed needs degree 3 in this template.
+- `--certify` returns solver feasibility information and either
+  `crossCertificates` or an `exclusionCertificate`. A missing identity or
+  timeout is unresolved. Use `--decide` to look for counterexamples.
+- `--lean-certify` emits `cross_i` for proved implications. A rational witness
+  or a one-species sign bracket also gives `feasible` and nonvacuous
+  `fixed_i` statements. For example 2 − x² changes sign between 1 and 2,
+  so `bracket` uses the intermediate value theorem without a known root.
+  Otherwise only the conditional equality is exported. An exclusion proof
+  gives `infeasible` alone. Unresolved queries are marked in partial exports.
+  If no identity is found the export fails.
+- Compare the emitted network and query with the input. Lean checks the
+  generated statements. The JSON translation, solver status, search limits
+  and choice of identities remain outside the kernel.
+
 ## Structural and dynamical scope
 
 [ComplexCorank](../CRNT/Design/ComplexCorank.lean) works with all complexes and
