@@ -2,6 +2,7 @@ import CRNT.Design.ACR
 import CRNT.Design.ACRCrossClass
 import CRNT.Design.ACRStandard
 import CRNT.Design.ACRUnconditional
+import CRNT.Design.ActivityRows
 import CRNT.Design.Adaptation
 import CRNT.Design.Antithetic
 import CRNT.Design.AntitheticErgodic
@@ -12,6 +13,7 @@ import CRNT.Design.AntitheticInstance
 import CRNT.Design.AntitheticMeanOutput
 import CRNT.Design.AntitheticStability
 import CRNT.Design.BufferingStructure
+import CRNT.Design.ComplexCorank
 import CRNT.Design.EmergentConservation
 import CRNT.Design.EmergentCycles
 import CRNT.Design.GeneralPlantDrift
@@ -27,6 +29,7 @@ import CRNT.Design.MaxRPAStochastic
 import CRNT.Design.MinimalForm
 import CRNT.Design.MolecularControllerDrift
 import CRNT.Design.OutputCompleteClosure
+import CRNT.Design.RatioClosure
 import CRNT.Design.ShinarFeinbergCrossClass
 import CRNT.Design.ShinarFeinbergTheorem
 import CRNT.Design.ShinarFeinbergTreeFormula

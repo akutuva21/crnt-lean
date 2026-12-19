@@ -28,6 +28,7 @@ import CRNT.Examples.MinimalDGCritical
 import CRNT.Examples.NoDrainableUnbounded
 import CRNT.Examples.OneReactionAtom
 import CRNT.Examples.ProductFormErgodicInstance
+import CRNT.Examples.RatioClosure
 import CRNT.Examples.StochasticConvergenceExample
 import CRNT.Examples.StochasticFosterInstances
 import CRNT.Examples.TwoLinkageSpan

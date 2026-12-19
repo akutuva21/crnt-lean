@@ -104,6 +104,7 @@ globs = [
   "test.Oscillation",
   "test.PersistenceAudit",
   "test.QSSAAudit",
+  "test.RatioClosureAudit",
   "test.SemanticCorrespondence",
   "test.Smoke",
   "test.StochasticBirthDeathCounterexample",

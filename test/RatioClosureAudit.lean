@@ -1,0 +1,122 @@
+import CRNT.Design.ActivityRows
+import CRNT.Design.ComplexCorank
+import CRNT.Examples.RatioClosure
+
+/-! Regression tests for the boundary between activity and concentration space. -/
+
+open CRNT.ActivityRows
+
+/-- Positive kernel membership alone does not give mass-action feasibility.
+The row [1,-1,1] annihilates (1,2,1), but never (1,x,x²). -/
+example : (1 : ℝ) - 2 + 1 = 0 ∧ ∀ x : ℝ, 0 < 1 - x + x^2 := by
+  constructor
+  · norm_num
+  intro x
+  nlinarith [sq_nonneg (2 * x - 1)]
+
+/-- A charge can survive a nonzero column change orthogonal to it. -/
+example (A : (Fin 3 → ℝ) → Fin 2 → ℝ) (c : Fin 3 → ℝ)
+    (h : Row A ![1,1] c) :
+    Row (edit A 0 ![2,-2]) ![1,1] c ∧ ¬ Row (edit A 0 ![2,0]) ![1,1] c := by
+  rw [h.edit_iff, h.edit_iff]
+  norm_num [Fin.sum_univ_two]
+
+/-- info: 'CRNT.Network.complexCorank_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.complexCorank_eq
+
+/-- info: 'CRNT.Network.complexCorank_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.complexCorank_bounds
+
+/-- info: 'CRNT.RatioClosure.free_pair' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.free_pair
+
+/-- info: 'CRNT.RatioClosure.stabilized' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.stabilized
+
+/-- info: 'CRNT.RatioClosure.sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.sound
+
+/-- info: 'CRNT.RatioClosure.canonical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.canonical
+
+/-- info: 'CRNT.RatioClosure.Presents.acr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Presents.acr
+
+/-- info: 'CRNT.RatioClosure.Presents.crr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Presents.crr
+
+/-- info: 'CRNT.RatioClosure.Presents.toric' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Presents.toric
+
+/-- info: 'CRNT.ActivityRows.exists_row_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.ActivityRows.exists_row_iff
+
+/-- info: 'CRNT.ActivityRows.Row.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.ActivityRows.Row.obstruction
+
+/-- info: 'CRNT.ActivityRows.Row.edit_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.ActivityRows.Row.edit_iff
+
+/-- info: 'CRNT.ActivityRows.Row.edit_row' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.ActivityRows.Row.edit_row
+
+/-- info: 'CRNT.ActivityRows.Row.integrator' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.ActivityRows.Row.integrator
+
+/-- info: 'CRNT.ActivityRows.squared_error_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.ActivityRows.squared_error_bound
+
+/-- info: 'CRNT.ActivityRows.regulated_pin' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.ActivityRows.regulated_pin
+
+/-- info: 'CRNT.ActivityRows.Row.regulated_ratio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.ActivityRows.Row.regulated_ratio
+
+/-- info: 'CRNT.Examples.RatioClosure.Remark35.standard' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.RatioClosure.Remark35.standard
+
+/-- info: 'CRNT.Examples.RatioClosure.Remark35.exists_positive' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.RatioClosure.Remark35.exists_positive
+
+/-- info: 'CRNT.Examples.RatioClosure.EnvZ.standard' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.RatioClosure.EnvZ.standard
+
+/-- info: 'CRNT.Examples.RatioClosure.EnvZ.exists_positive' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.RatioClosure.EnvZ.exists_positive
+
+/-- info: 'CRNT.Examples.RatioClosure.EnvZ.yp_not_first' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.RatioClosure.EnvZ.yp_not_first
+
+/-- info: 'CRNT.Examples.RatioClosure.EnvZ.robust' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.RatioClosure.EnvZ.robust
+
+/-- info: 'CRNT.ActivityRows.Row.minimal_columns' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.ActivityRows.Row.minimal_columns
+
+/-- info: 'CRNT.ActivityRows.Row.output_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.ActivityRows.Row.output_bound
