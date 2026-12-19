@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 
@@ -144,6 +145,60 @@ class RatioClosureCLI(unittest.TestCase):
         self.assertEqual(result["residualRank"], 1)
         self.assertEqual(result["witness"], ["1"])
         self.assertFalse(result["toricCertified"])
+
+    def test_positive_factor(self):
+        data = json.loads((FIXTURES / "stalled.json").read_text())
+        result = self.run_case(data, "--factors")
+        self.assertEqual(result["rounds"][0]["acr"], {"0": "1"})
+        self.assertEqual(result["residualRank"], 0)
+        self.assertEqual(result["witness"], ["1"])
+        self.assertEqual(result["factorCertificates"][0]["charge"], ["-1"])
+
+    def test_rational_factor_and_mixed_sign_rejection(self):
+        data = {"numSpecies": 1, "reactions": [
+            reaction([0], [1], "14/3"), reaction([1], [2], "1/3"), reaction([2], [1])]}
+        self.assertEqual(self.run_case(data, "--factors")["witness"], ["7/3"])
+        # (x-1)(x-2)(x-3) changes sign at all three positive roots.
+        data["reactions"] = [reaction([0], [1], 6), reaction([1], [0], 11),
+                             reaction([2], [3], 6), reaction([3], [2])]
+        result = self.run_case(data, "--factors")
+        self.assertEqual(result["factorCertificates"], [])
+        self.assertEqual(result["rounds"], [])
+        self.assertFalse(result["toricCertified"])
+
+    def test_ratio_with_free_scale(self):
+        # (y-x)(1+x+y) determines x/y while both concentrations vary.
+        data = {"numSpecies": 2, "reactions": [
+            reaction([0, 1], [1, 1]), reaction([0, 2], [1, 2]),
+            reaction([1, 0], [0, 0]), reaction([2, 0], [1, 0])]}
+        result = self.run_case(data, "--factors")
+        self.assertEqual(result["rounds"][-1]["crr"], [[0, 1, "1"]])
+        self.assertEqual(result["rounds"][-1]["acr"], {})
+        self.assertTrue(result["toricCertified"])
+
+    def test_combination_then_merge(self):
+        data = json.loads((FIXTURES / "combined.json").read_text())
+        self.assertEqual(self.run_case(data)["rounds"], [])
+        result = self.run_case(data, "--factors")
+        self.assertEqual([r["rank"] for r in result["rounds"]], [1, 2])
+        self.assertEqual(result["witness"], ["1/3", "1"])
+        self.assertTrue(result["toricCertified"])
+        proof, = result["factorCertificates"]
+        self.assertTrue(all(x != "0" for x in proof["charge"]))
+        data["reactions"].reverse()
+        self.assertEqual(self.run_case(data, "--factors")["factorCertificates"], [proof])
+
+    def test_export_checks_against_network(self):
+        source = subprocess.check_output([sys.executable, str(SCRIPT), "--lean-factors",
+                                          str(FIXTURES / "combined.json")], text=True)
+        self.assertIn("theorem feasible", source)
+        self.assertIn("theorem factor_0", source)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "CheckFactor.lean"
+            path.write_text(source)
+            proc = subprocess.run(["lake", "env", "lean", str(path)], cwd=ROOT,
+                                  capture_output=True, text=True, timeout=120)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
     @unittest.skipUnless(importlib.util.find_spec("z3"), "optional z3-solver")
     def test_decisions_match_complete_closure(self):

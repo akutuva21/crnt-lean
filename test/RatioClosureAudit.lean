@@ -194,3 +194,27 @@ example (A : (Fin 3 → ℝ) → Fin 2 → ℝ) (c : Fin 3 → ℝ)
 /-- info: 'CRNT.Examples.RatioIncompleteness.affine_stalled' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Examples.RatioIncompleteness.affine_stalled
+
+/-- info: 'CRNT.RatioClosure.Affine.cancel_balance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.cancel_balance
+
+/-- info: 'CRNT.RatioClosure.Affine.Valid.factor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.Valid.factor
+
+/-- info: 'CRNT.RatioClosure.Affine.Valid.advance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.Valid.advance
+
+/-- info: 'CRNT.RatioClosure.Affine.Valid.complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.Valid.complete
+
+/-- info: 'CRNT.Examples.RatioIncompleteness.seeded_valid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.RatioIncompleteness.seeded_valid
+
+/-- info: 'CRNT.Examples.RatioIncompleteness.seeded_complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.RatioIncompleteness.seeded_complete

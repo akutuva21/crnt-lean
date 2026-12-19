@@ -1,4 +1,4 @@
-import CRNT.Design.AffineRatioClosure
+import CRNT.Design.PositiveFactor
 
 /-!
 # A positive toric steady-state set missed by every pairwise round
@@ -106,5 +106,43 @@ theorem affine_stalled (n : ℕ) : Affine.stage y K n = ⊥ := by
       funext k
       cases k <;> simp [Affine.equation, hb, hij, gap]
     simpa using he
+
+noncomputable def seeded :=
+  Affine.stage y K 0 ⊔ Submodule.span ℝ
+    {Affine.equation (gap y 1 0) (Real.log 1)}
+
+/-- Positive cancellation recovers the equation missed at every depth. -/
+theorem seeded_valid : Affine.Valid y K seeded := by
+  apply (Affine.valid_stage 0).factor (y 1) (y 0) one_pos (fun x => x 0 + 2)
+  · intro x hx
+    linarith [hx 0]
+  intro x _ hk _
+  have h := (field x).mp ((raw x).mpr hk)
+  have he : (x 0 + 2) * (x 0 - 1) = 0 := by linarith
+  simpa [y, Complex.massActionMonomial] using he
+
+/-- The single new direction suffices for every affine log invariant. -/
+theorem seeded_complete (d : Option (Fin 1) → ℝ) :
+    d ∈ seeded ↔ ∀ x : Concentration (Fin 1), x.Positive →
+      N.IsMassActionSteadyState rates x → Affine.point x ⬝ᵥ d = 0 := by
+  simp only [raw]
+  apply seeded_valid.complete
+  · intro v hr
+    have h₁ : Affine.equation (gap y 1 0) (Real.log 1) ∈ seeded :=
+      (show Submodule.span ℝ _ ≤ seeded from le_sup_right)
+        (Submodule.subset_span (Set.mem_singleton _))
+    have h₂ : Affine.equation (gap y 2 0) (Real.log 1) ∈ seeded := by
+      have he : Affine.equation (gap y 2 0) (Real.log 1) =
+          Affine.equation (gap y 1 0) (Real.log 1) +
+          Affine.equation (gap y 1 0) (Real.log 1) := by
+        funext i
+        cases i <;> norm_num [Affine.equation, gap, y]
+      rw [he]
+      exact seeded.add_mem h₁ h₁
+    change 2 * v 0 = v 1 + v 2
+    rw [hr _ _ _ h₁, hr _ _ _ h₂, Real.log_one, Real.exp_zero]
+    ring
+  · exact Affine.consistent_iff.mpr ⟨_, presentation.positive,
+      seeded_valid _ presentation.positive ((raw _).mp presentation.steady)⟩
 
 end CRNT.Examples.RatioIncompleteness

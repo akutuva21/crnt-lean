@@ -5,7 +5,7 @@ sources of robustness via sparse invariants in general chemical reaction network
 (bioRxiv, version posted 18 December 2026) motivates this development. Proposition
 4.12 supplies the free-coordinate idea. Remark 3.5 and §5.1 show how mass-action
 substitution can reveal additional equations. The iteration below generalizes that
-step. No priority or completeness claim is made.
+step. Completeness below requires explicit hypotheses. No priority claim is made.
 
 ## What the second round buys
 
@@ -109,6 +109,56 @@ so the positive locus is toric and X is robust. Yet the linear kernel contains
 both (1,1,1) and (2,1,3). The first forces any proportionality constant to one,
 and the second separates every pair. Both closures stay at zero at every depth.
 The [fixture](../test/ratio_closure/stalled.json) reproduces this failure.
+
+## Closing the gap with a positive factor
+
+For a vector field F, a charge q and positive c, suppose
+
+    q · F(x) = P(x) (xᵃ − c xᵇ)
+
+with P strictly positive on the positive orthant. At steady state we can cancel
+P and insert the affine log equation for a − b. Neither complex has to occur
+in the source list. [PositiveFactor](../CRNT/Design/PositiveFactor.lean)
+proves cancellation against the original field in `cancel_balance`.
+`Valid.factor` permits identities derived using earlier equations.
+`Valid.advance` allows another ordinary round. `Valid.complete` proves
+completeness for all affine log invariants when the resulting space is
+consistent and its weighted equalities imply all balances.
+
+For the stalled example, take q = −1 and P = x + 2. The new equation fixes
+x = 1. [`seeded_complete`](../CRNT/Examples/RatioIncompleteness.lean)
+proves that this single addition recovers the entire affine invariant space.
+In the [two-species fixture](../test/ratio_closure/combined.json), the balances
+are F₁ = 1 − xy − 2xy² and F₂ = F₁ + 2 − y − y². Their difference gives
+(F₁ − F₂)/2 = (1 + y/2)(y − 1). This fixes y = 1, so merging xy and xy²
+in F₁ fixes x = 1/3. Neither example requires a supplied reference.
+
+```sh
+python3 scripts/ratio_closure.py --factors test/ratio_closure/stalled.json
+python3 scripts/ratio_closure.py --factors test/ratio_closure/combined.json
+python3 scripts/ratio_closure.py --lean-factors test/ratio_closure/combined.json > /tmp/Combined.lean
+lake env lean /tmp/Combined.lean
+```
+
+The opt-in [search](../scripts/positive_factors.py) tries original and echelon
+balance rows with at least three terms. It tests source differences and their
+primitive directions. Along each direction it groups exponents into chains
+and divides each chain polynomial by t − c. A positive cofactor forces a
+single sign change as t passes c. Exact bisection and the rational root
+denominator bound give a candidate from the first chain. Every chain must
+divide exactly with nonnegative quotient coefficients after orienting the
+row. The JSON includes the signed charge and the nonzero cofactor terms.
+The CLI seeds once, then runs ordinary closure. It skips chains spanning
+more than 128 steps, and can miss other charges, directions, irrational
+constants and positive cofactors with mixed coefficients. An empty search
+does not establish absence of invariants.
+
+`--lean-factors` emits a network, rate vector and conditional proofs for the
+factor seeds. It adds a separate existence proof when the CLI finds a rational
+witness. Check the generated network against the input and compile the file.
+Lean verifies the emitted statements, leaving the translation from JSON,
+search coverage and downstream CLI rounds outside that check. For unresolved
+feasibility the seeds remain conditional.
 
 ## Independent polynomial decisions
 

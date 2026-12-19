@@ -183,15 +183,34 @@ def series(blocks, rows):
     return list(classes.values())
 
 
-def discover(n, ref, matrix):
+def factor_rows(matrix, n):
+    # Carry the row operations on an appended identity matrix to recover q.
+    reduced = Span()
+    width = len(matrix)
+    for i, row in enumerate(zip(*matrix.values())):
+        charge = unit(n, i)
+        yield row, charge
+        reduced.insert(row + charge)
+    for pivot, (row, _) in reduced.pivots.items():
+        if pivot < width:
+            yield row[:width], row[width:]
+
+
+def discover(n, ref, matrix, proofs=()):
     basis = [unit(n, i) for i in range(n)]
     space = Span()
     rounds = []
     while True:
         try:
-            blocks, rows = merged_rows(space, matrix, n)
-            classes = series(blocks, rows)
             old_rank = len(space.pivots)
+            if proofs and not rounds:
+                for proof in proofs:
+                    space.insert(subtract(proof["numerator"], proof["denominator"]),
+                                 Fraction(proof["ratio"]))
+                classes = []
+            else:
+                blocks, rows = merged_rows(space, matrix, n)
+                classes = series(blocks, rows)
             for group in classes:
                 base = group[0][0][0]
                 for block, _, ratio in group[1:]:
@@ -237,13 +256,26 @@ def scale_columns(matrix, x):
     return scaled
 
 
-def analyze(data):
+def analyze(data, factors=False, lean=False):
     n, ref, matrix = columns(data)
     if ref is not None:
         matrix = scale_columns(matrix, ref)
         if any(sum(row) for row in zip(*matrix.values())):
             raise ValueError("reference is not a steady state")
-    result = discover(n, ref, matrix)
+    proofs = []
+    if factors:
+        from positive_factors import search, lean_source
+        if ref is not None:
+            raise ValueError("omit reference for positive factor discovery")
+        ordered = dict(sorted(matrix.items(), reverse=True))
+        proofs = search(ordered, factor_rows(ordered, n))
+    result = discover(n, ref, matrix, proofs)
+    if lean:
+        return lean_source(data, proofs, result.get("witness"))
+    if factors:
+        result["factorCertificates"] = proofs
+        if proofs and result["rounds"]:
+            result["rounds"][0]["rule"] = "positiveFactor"
     if result.get("feasibility") == "unknown" and result["rounds"]:
         result["conditionalRounds"] = result.pop("rounds")
     return result
@@ -341,7 +373,10 @@ def decide(data, timeout_ms):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", nargs="?", type=Path, help="JSON input (default stdin)")
-    parser.add_argument("--decide", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--factors", action="store_true", help="seed closure by positive cancellation")
+    mode.add_argument("--lean-factors", action="store_true", help="emit Lean proofs of factor seeds")
+    mode.add_argument("--decide", action="store_true",
                         help="use independent Z3 queries for positive feasibility and ratios")
     parser.add_argument("--timeout-ms", type=int, default=10000,
                         help="time limit per solver check (default 10000 ms)")
@@ -352,8 +387,9 @@ def main():
         data = json.loads(args.file.read_text() if args.file else sys.stdin.read())
         if isinstance(data, dict) and "queries" in data and not args.decide:
             raise ValueError("custom queries require --decide")
-        answer = decide(data, args.timeout_ms) if args.decide else analyze(data)
-        print(json.dumps(answer, indent=2))
+        answer = decide(data, args.timeout_ms) if args.decide else analyze(
+            data, args.factors or args.lean_factors, args.lean_factors)
+        print(answer if args.lean_factors else json.dumps(answer, indent=2))
     except (ValueError, KeyError, TypeError, ZeroDivisionError, OSError) as exc:
         parser.error(str(exc))
 
