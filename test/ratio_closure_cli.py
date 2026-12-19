@@ -1,5 +1,6 @@
 """Exact discovery regressions. Run with the repository's *_cli.py suite."""
 
+import importlib.util
 import json
 from pathlib import Path
 import subprocess
@@ -17,8 +18,8 @@ def reaction(src, dst, rate=1):
 
 
 class RatioClosureCLI(unittest.TestCase):
-    def run_case(self, data):
-        proc = subprocess.run([sys.executable, str(SCRIPT)], input=json.dumps(data),
+    def run_case(self, data, *args):
+        proc = subprocess.run([sys.executable, str(SCRIPT), *args], input=json.dumps(data),
                               capture_output=True, text=True, timeout=20)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         return json.loads(proc.stdout)
@@ -81,3 +82,101 @@ class RatioClosureCLI(unittest.TestCase):
                 self.assertEqual(p.returncode, 2)
                 self.assertEqual(p.stdout, "")
                 self.assertNotIn("Traceback", p.stderr)
+
+    def test_reference_free_matches_every_round(self):
+        for name in ("remark35", "envz"):
+            data = json.loads((FIXTURES / f"{name}.json").read_text())
+            reference = ([1, "1/2"] if name == "remark35" else
+                         [1, 1, "1/2", 1, 1, "2/3", "1/2", "1/6", "1/3"])
+            original = self.run_case(dict(data, reference=reference))
+            result = self.run_case(data)
+            self.assertEqual(result["feasibility"], "feasible")
+            self.assertEqual(original["rounds"], result["rounds"])
+            self.assertTrue(result["toricCertified"])
+            data["reference"] = result["witness"]
+            self.assertEqual(self.run_case(data), original)
+
+    def test_nonunit_rates_and_negative_exponent_gap(self):
+        data = json.loads((FIXTURES / "remark35.json").read_text())
+        data["reactions"][0]["rate"] = "5/2"
+        data["reactions"].reverse()
+        result = self.run_case(data)
+        self.assertEqual(result["witness"], ["5/2", "5/7"])
+        self.assertEqual(result["rounds"][-1]["crr"], [[0, 1, "7/2"]])
+
+    def test_inconsistent_ratios(self):
+        # A = 1 but B = 2 AB. A positive activity vector alone would be possible.
+        data = {"numSpecies": 2, "reactions": [
+            reaction([0, 0], [1, 0]), reaction([1, 0], [0, 0]),
+            reaction([0, 1], [0, 2]), reaction([1, 1], [1, 0], 2)]}
+        result = self.run_case(data)
+        self.assertEqual(result["feasibility"], "infeasible")
+        self.assertEqual(result["reason"], "inconsistent monomial ratios")
+        self.assertEqual(result["rounds"], [])
+
+    def test_one_signed_and_zero_activity_obstructions(self):
+        inputs = [
+            [reaction([0, 0], [1, 0])],
+            [reaction([0, 0], [1, 1]), reaction([1, 1], [0, 0]),
+             reaction([0, 1], [1, 0])]]
+        for reactions in inputs:
+            result = self.run_case({"numSpecies": 2, "reactions": reactions})
+            self.assertEqual(result["feasibility"], "infeasible")
+            self.assertFalse(result["toricCertified"])
+
+    def test_positive_radical_and_irrational_merge(self):
+        data = {"numSpecies": 2, "reactions": [
+            reaction([0, 0], [2, 0]), reaction([2, 0], [1, 0])]}
+        result = self.run_case(data)
+        root = {"positiveRoot": 2, "radicand": "2"}
+        self.assertEqual(result["witness"], [root, "1"])
+        self.assertTrue(result["toricCertified"])
+        data["reactions"].extend([reaction([0, 0], [0, 1]),
+                                  reaction([0, 1], [0, 0]), reaction([1, 1], [1, 0])])
+        result = self.run_case(data)
+        self.assertEqual(result["feasibility"], "unknown")
+        self.assertEqual(result["conditionalRounds"][0]["acr"], {"0": root})
+        self.assertIsNone(result["residualRank"])
+
+    def test_stalled_is_not_a_negative_verdict(self):
+        result = self.run_case(json.loads((FIXTURES / "stalled.json").read_text()))
+        self.assertEqual(result["rounds"], [])
+        self.assertEqual(result["residualRank"], 1)
+        self.assertEqual(result["witness"], ["1"])
+        self.assertFalse(result["toricCertified"])
+
+    @unittest.skipUnless(importlib.util.find_spec("z3"), "optional z3-solver")
+    def test_decisions_match_complete_closure(self):
+        for name in ("remark35", "envz"):
+            data = json.loads((FIXTURES / f"{name}.json").read_text())
+            last = self.run_case(data)["rounds"][-1]
+            decision = self.run_case(data, "--decide")
+            self.assertTrue(decision["complete"])
+            self.assertEqual(decision["acr"], last["acr"])
+            self.assertEqual(decision["crr"], last["crr"])
+            n = data["numSpecies"]
+            self.assertEqual(len(decision["varying"]) + len(last["acr"]) + len(last["crr"]),
+                             n * (n + 1) // 2)
+
+    @unittest.skipUnless(importlib.util.find_spec("z3"), "optional z3-solver")
+    def test_singleton_multiple_and_infeasible(self):
+        data = json.loads((FIXTURES / "stalled.json").read_text())
+        self.assertEqual(self.run_case(data, "--decide")["acr"], {"0": "1"})
+        data["reactions"] = [reaction([0], [2]), reaction([1], [0], 3), reaction([2], [3])]
+        result = self.run_case(data, "--decide")
+        self.assertEqual(result["acr"], {})
+        self.assertCountEqual(result["varying"]["acr:0"], [["1"], ["2"]])
+        data["reactions"][1]["rate"] = 1
+        self.assertEqual(self.run_case(data, "--decide"), {"feasibility": "infeasible"})
+
+    @unittest.skipUnless(importlib.util.find_spec("z3"), "optional z3-solver")
+    def test_exact_algebraic_and_custom_queries(self):
+        data = {"numSpecies": 2, "reactions": [
+            reaction([0, 0], [2, 0]), reaction([2, 0], [1, 0])],
+            "queries": [{"numerator": [2, 1], "denominator": [0, 1]},
+                        {"numerator": [1, 0], "denominator": [0, 2]}]}
+        result = self.run_case(data, "--decide")
+        self.assertIn("root-obj", result["acr"]["0"]["algebraic"])
+        self.assertEqual(result["ratios"], {"0": "2"})
+        self.assertIn("ratio:1", result["varying"])
+        self.assertTrue(result["complete"])

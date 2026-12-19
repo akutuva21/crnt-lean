@@ -4,6 +4,7 @@ import CRNT.Design.ACRStandard
 import CRNT.Design.ACRUnconditional
 import CRNT.Design.ActivityRows
 import CRNT.Design.Adaptation
+import CRNT.Design.AffineRatioClosure
 import CRNT.Design.Antithetic
 import CRNT.Design.AntitheticErgodic
 import CRNT.Design.AntitheticExponential

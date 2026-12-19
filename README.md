@@ -150,7 +150,7 @@ abstractions, and theorem dependency structure. From there:
 | [`persistence-gac.md`](docs/persistence-gac.md) | siphons, persistence, the global attractor conjecture (proven vs. open) |
 | [`stochastic.md`](docs/stochastic.md) | the chemical master equation and Anderson–Craciun–Kurtz product form |
 | [`multistationarity-robustness.md`](docs/multistationarity-robustness.md) | injectivity, the SR-graph, concordance, ACR, adaptation, open systems, composition |
-| [`ratio-closure.md`](docs/ratio-closure.md) | iterated complex ratios, fixed-rate ACR, EnvZ–OmpR, exact rational discovery |
+| [`ratio-closure.md`](docs/ratio-closure.md) | reference-free ratio closure, completeness and counterexample, EnvZ–OmpR, polynomial checks |
 | [`decidability.md`](docs/decidability.md) | decision procedures, `crnt_check`, rational rank/deficiency certificates |
 | [`generated-certificates.md`](docs/generated-certificates.md) · [`analyze-contract.md`](docs/analyze-contract.md) | the contract for external tools that emit checkable Lean |
 | [`design.md`](docs/design.md) | implementation and representation decisions |

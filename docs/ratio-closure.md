@@ -27,7 +27,7 @@ uses the identity (A+B) − B = A − 0 between exponent vectors. The network
 `Remark35.N` has positive steady states for all positive rates, and
 `Remark35.standard` covers both species.
 
-## Reproduce the calculation
+## Run without a known positive steady state
 
 From the repository root, using Lean and Python 3.11+ with the standard library,
 
@@ -43,49 +43,97 @@ python3 -m unittest discover -s test -p 'ratio_closure_cli.py' -v
 | [EnvZ–OmpR](../test/ratio_closure/envz.json) | rank 6, classes of sizes 5, 2, 2, XD/XT = 2 | rank 7, Yp = 2/3 | 0 |
 | [Remark 3.5](../test/ratio_closure/remark35.json) | rank 1, A = 1 | rank 2, B = 1/2 | 0 |
 
-The [discovery script](../scripts/ratio_closure.py) accepts a JSON file or stdin.
-Supply `numSpecies`, a positive `reference` vector, and a `reactions` array.
-Each entry has full-length nonnegative integer arrays `source` and `target`
-and a positive `rate`. Use integers or rational strings for rates and reference
-concentrations. Optional species names are annotations. All indices are zero-based.
-The script rejects a nonstationary reference using exact arithmetic.
+The [calculator](../scripts/ratio_closure.py) reads a JSON file or stdin.
+Supply `numSpecies` and a `reactions` array. Each entry has full-length
+nonnegative integer arrays `source` and `target` and a positive `rate`.
+Use integers or rational strings for rates. Optional species names are
+annotations. Indices are zero-based.
 
-Each productive round reports the exponent rank, groups of reactant vectors with
-equal normalized activities on the restricted kernel (`series`), and cumulative
-species and ratio values (`acr`, `crr`). Each ratio triple gives numerator index,
-denominator index and value. A zero residual rank means the merged matrix vanishes,
-so the inferred binomials suffice. A nonzero residual rank leaves toricity undecided.
-The calculator is an independent implementation for rational inputs. Its JSON
-output has no Lean verification status. The Lean examples prove their results
-directly at arbitrary positive real rates.
+Each productive round reports the exponent rank, the proportionality classes of
+reactant vectors on the restricted kernel (`series`), and cumulative species
+and ratio values (`acr`, `crr`). Each ratio triple gives numerator index,
+denominator index and value. The default run distinguishes three outcomes.
 
-## Why closure is sound
+- **Feasible.** The calculator produces a witness by setting free log coordinates
+  to zero and solving for the pivots. If rows remain, it checks a rational
+  candidate against the original field. If the merged matrix vanishes,
+  consistency suffices. Positive roots are exact, so
+  `{"positiveRoot": 2, "radicand": "2"}` denotes √2.
+- **Infeasible.** An activity is forced to zero, two activities have opposite
+  signs, a balance row is one-signed, or the inferred ratios are inconsistent.
+  No robustness values are returned.
+- **Unknown.** Failure of a candidate does not exclude other solutions. An
+  irrational intermediate column weight also stops the rational matrix engine.
+  Any `conditionalRounds` are implications for positive solutions if they exist.
 
-Write the field as Aθ(x) with θᵢ(x) = xʸⁱ. Fix rates and a positive steady state
-x₀. Normalize vᵢ = θᵢ(x)/θᵢ(x₀) and use the kernel K of A diag(θ(x₀)).
-This scaling matters when merging columns with unequal reference activities.
-The [Lean development](../CRNT/Design/RatioClosure.lean) uses the following rules.
+For compatibility a positive rational `reference` may be supplied. The program
+checks stationarity exactly, scales columns by the reference monomials and
+keeps the original three-field output. The two unit-rate fixtures now contain
+only the reactions, rates and species metadata.
 
-1. Start with W = {0} in species exponent space. Require vᵢ = vⱼ whenever
-   yᵢ − yⱼ belongs to W. In a matrix calculation this sums the **scaled**
-   columns in each class.
-2. For every pair equal on all of K subject to those equalities, add yᵢ − yⱼ
-   to W and take the linear span. The script compares coordinate functionals
-   modulo the merged row space, avoiding enumeration of circuits.
-3. Repeat to a fixed point. On the positive orthant each new difference is
-   orthogonal to log x − log x₀. This justifies the real span, including
-   division by nonzero integer multiples. Rational row reduction suffices for
-   rational data. No analogous inference on the boundary is assumed.
+## What completeness means
 
-`sound` proves the orthogonality invariant. `stabilized` gives the species-count
-bound on productive rounds, and `least` proves minimality among closed spaces.
-`free_pair` permits overlap elsewhere in a spanning family. `canonical` supplies
-the full network presentation using the existing mass-action factorization.
-`Presents.acr` and `Presents.crr` read off unit vectors and differences of unit
-vectors. `Presents.toric` requires a **reverse** implication, that every vector
-respecting the inferred equalities satisfies the equations. The conclusion
-`HasToricSteadyStates` concerns positive solutions. It does not establish
-binomial generation of a polynomial ideal.
+Write the steady-state equations as Aθ(x) = 0, with θᵢ(x) = xʸⁱ. The new
+[affine closure](../CRNT/Design/AffineRatioClosure.lean) works on the original
+kernel. An equation xᵈ = c is stored as (−log c, d) acting on (1, log x).
+
+1. Start with the zero space of equations. If the current span implies
+   θᵢ = c θⱼ, substitute and add c times column i to column j.
+2. Compare coordinate functionals modulo the merged row space. If their
+   remainders are proportional by a positive factor r, add the equation
+   (−log r, yᵢ − yⱼ). Take the linear span and repeat. The Python implementation
+   tracks logarithms by rational powers of positive numbers without rounding.
+3. A pure nonzero constant equation signals inconsistency. Otherwise there is
+   a positive solution of the **inferred equations**. When the merged matrix
+   vanishes, every such solution is a steady state.
+
+The following results are in `CRNT.RatioClosure.Affine`.
+
+| Result | Scope |
+|---|---|
+| `sound`, `stabilized` | All positive solutions obey the equations. At most one dimension beyond the species count is needed to represent inconsistency. |
+| `stage_eq_map`, `projected_iff` | With any positive steady state, each round equals the corresponding [normalized round](../CRNT/Design/RatioClosure.lean) lifted through that point. The choice of reference cannot change the exponent span. |
+| `consistent_iff`, `feasible_iff` | Absence of the constant contradiction is equivalent to positive feasibility of the affine slice, and of the full system when residual rank is zero. |
+| `complete`, `ratio_iff`, `acr_iff` | For consistent zero-residual systems, span membership captures **all** real affine log invariants, including every fixed ratio between arbitrary monomials and every ACR coordinate. |
+| `complete_iff`, `complete_of_witnesses` | Even with residual equations, completeness for real affine log invariants holds exactly when the homogeneous log points of positive solutions span the orthogonal complement of the inferred equations. A spanning family of witnesses suffices. This criterion can require additional mathematical work. |
+
+`toricCertified` tests for zero residual. The conclusion concerns positive
+solutions. It does not establish binomial generation of a polynomial ideal.
+
+### Why a nonzero residual needs another test
+
+The [Lean counterexample](../CRNT/Examples/RatioIncompleteness.lean) has unit
+rates and reactions ∅ → 2X, X → ∅ and 2X → X. The field factors as
+2 − x − x² = (1 − x)(2 + x). There is exactly one positive steady state, x = 1,
+so the positive locus is toric and X is robust. Yet the linear kernel contains
+both (1,1,1) and (2,1,3). The first forces any proportionality constant to one,
+and the second separates every pair. Both closures stay at zero at every depth.
+The [fixture](../test/ratio_closure/stalled.json) reproduces this failure.
+
+## Independent polynomial decisions
+
+The optional `--decide` mode bypasses pairwise closure. It checks positive
+feasibility first. For a ratio xᵃ/xᵇ it then asks for two positive steady states
+x and z at the same rates with xᵃ zᵇ ≠ zᵃ xᵇ. Lean proves the equivalence in
+`pinned_iff_no_counterexample`. The implementation uses Z3 for the polynomial
+queries. Lean does not verify the solver's answers or the Python arithmetic.
+
+```sh
+python3 -m venv .lake/ratio-solver
+.lake/ratio-solver/bin/python -m pip install -r scripts/ratio_solver_requirements.txt
+.lake/ratio-solver/bin/python scripts/ratio_closure.py --decide test/ratio_closure/stalled.json
+.lake/ratio-solver/bin/python -m unittest discover -s test -p 'ratio_closure_cli.py' -v
+```
+
+The solver checks every species and every unordered pair. To check additional
+monomial ratios, add a top-level `queries` array. For example,
+`[{"numerator":[2,1],"denominator":[0,1]}]` asks whether A²B/B is fixed.
+The solver returns fixed values, pairs of counterexamples under `varying`,
+or unresolved queries under `unknown`. Algebraic values use the exact Z3
+root expression. `complete` means every requested query was decided. The
+default timeout is 10,000 ms **per check**, adjustable via `--timeout-ms`.
+This mode can be expensive and does not enumerate all possible exponent
+vectors. No total concentrations or compatibility class constraints are imposed.
 
 ## Structural and dynamical scope
 
@@ -107,6 +155,6 @@ these counts.
 | What changes under an edit? | `Row.edit_iff` and `Row.edit_row` track the same charge after one column changes. `Row.minimal_columns` gives the minimum changed support for a prescribed row at a fixed nonzero charge with unrestricted real column edits. Realizability by a reaction catalogue and loss of every possible certificate are separate questions. |
 | Can a rate depend on additional regulators? | `regulated_pin` augments exponents with labels for arbitrary positive state functions. Only a pure species direction certifies ACR. `Row.regulated_ratio` handles a shared multiplier directly. |
 
-These are sufficient tests. Failure to infer a direction gives no general
-counterexample to robustness. The development does not decide positive
-feasibility, stability or optimal reaction edits for arbitrary networks.
+The trajectory and edit results remain conditional. A fixed concentration at
+steady state alone establishes neither convergence nor the minimal reaction
+changes that would remove robustness.

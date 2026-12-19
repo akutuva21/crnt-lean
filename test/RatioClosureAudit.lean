@@ -1,6 +1,8 @@
 import CRNT.Design.ActivityRows
+import CRNT.Design.AffineRatioClosure
 import CRNT.Design.ComplexCorank
 import CRNT.Examples.RatioClosure
+import CRNT.Examples.RatioIncompleteness
 
 /-! Regression tests for the boundary between activity and concentration space. -/
 
@@ -120,3 +122,75 @@ example (A : (Fin 3 → ℝ) → Fin 2 → ℝ) (c : Fin 3 → ℝ)
 /-- info: 'CRNT.ActivityRows.Row.output_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.ActivityRows.Row.output_bound
+
+/-- info: 'CRNT.RatioClosure.Affine.sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.sound
+
+/-- info: 'CRNT.RatioClosure.Affine.stabilized' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.stabilized
+
+/-- info: 'CRNT.RatioClosure.Affine.complete_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.complete_iff
+
+/-- info: 'CRNT.RatioClosure.Affine.complete_of_witnesses' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.complete_of_witnesses
+
+/-- info: 'CRNT.RatioClosure.Affine.stage_eq_map' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.stage_eq_map
+
+/-- info: 'CRNT.RatioClosure.Affine.projected_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.projected_iff
+
+/-- info: 'CRNT.RatioClosure.Affine.consistent_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.consistent_iff
+
+/-- info: 'CRNT.RatioClosure.Affine.feasible_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.feasible_iff
+
+/-- info: 'CRNT.RatioClosure.Affine.complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.complete
+
+/-- info: 'CRNT.RatioClosure.Affine.ratio_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.ratio_iff
+
+/-- info: 'CRNT.RatioClosure.Affine.steady_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.steady_iff
+
+/-- info: 'CRNT.RatioClosure.Affine.pinned_iff_no_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.pinned_iff_no_counterexample
+
+/-- info: 'CRNT.RatioClosure.Affine.acr_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.Affine.acr_iff
+
+/-- info: 'CRNT.Examples.RatioIncompleteness.presentation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.RatioIncompleteness.presentation
+
+/-- info: 'CRNT.Examples.RatioIncompleteness.raw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.RatioIncompleteness.raw
+
+/-- info: 'CRNT.Examples.RatioIncompleteness.robust' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.RatioIncompleteness.robust
+
+/-- info: 'CRNT.Examples.RatioIncompleteness.stalled' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.RatioIncompleteness.stalled
+
+/-- info: 'CRNT.Examples.RatioIncompleteness.affine_stalled' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.RatioIncompleteness.affine_stalled
