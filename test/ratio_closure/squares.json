@@ -1,0 +1,11 @@
+{
+  "numSpecies": 2,
+  "species": ["X","Y"],
+  "reactions": [
+    {"source": [1,0], "target": [2,0], "rate": 2},
+    {"source": [2,0], "target": [1,0], "rate": 2},
+    {"source": [3,0], "target": [4,0], "rate": 1},
+    {"source": [1,1], "target": [0,1], "rate": 2},
+    {"source": [1,2], "target": [2,2], "rate": 1}
+  ]
+}
