@@ -1,12 +1,18 @@
 import CRNT.Stochastic.StationaryPermanence.ConservativeStationary
+import CRNT.Stochastic.StationaryPermanence.DiscountedBalance
 
 /-!
 # Axiom audit and concrete non-vacuity tests for exponential stationary permanence
 
 Verifies:
-1. `#print axioms` for the main theorems (`conservative_stationary_permanence`,
-   `exists_strictBand`, `band_mass_exp_small`, `boundary_lift_exists`) contain only standard
-   Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+1. `#print axioms` for the conservative and general stationary permanence theorems
+   (`conservative_stationary_permanence`, `exists_strictBand`, `band_mass_exp_small`,
+   `boundary_lift_exists`, `uniformized_local_tracking`, `bounded_box_boundary_exclusion`,
+   `exists_uniform_descent_word`, `level_bound_of_resetRows`, `upper_tail_of_resetRows`,
+   `summable_exitRate_of_level_bound`, `exists_discounted_balanced_subprob`,
+   `hasSum_one_of_discounted_resetRows`, `exists_unique_stationary_of_resetRows`,
+   `general_stationary_permanence_of_resetRows`) contain only standard Lean axioms
+   (`propext`, `Classical.choice`, `Quot.sound`).
 2. Concrete non-vacuity on:
    * the symmetric reversible pair `A ⇌ B`;
    * the non-complex-balanced 3-species conservative weakly reversible network
@@ -21,6 +27,16 @@ open CRNT CRNT.Network CRNT.Network.StationaryPermanence
 #print axioms CRNT.Network.StationaryPermanence.band_mass_exp_small
 #print axioms CRNT.Network.StationaryPermanence.boundary_lift_exists
 #print axioms CRNT.Network.StationaryPermanence.conservative_stationary_permanence
+#print axioms CRNT.Network.StationaryPermanence.uniformized_local_tracking
+#print axioms CRNT.Network.StationaryPermanence.bounded_box_boundary_exclusion
+#print axioms CRNT.Network.StationaryPermanence.exists_uniform_descent_word
+#print axioms CRNT.Network.StationaryPermanence.level_bound_of_resetRows
+#print axioms CRNT.Network.StationaryPermanence.upper_tail_of_resetRows
+#print axioms CRNT.Network.StationaryPermanence.summable_exitRate_of_level_bound
+#print axioms CRNT.Network.StationaryPermanence.exists_discounted_balanced_subprob
+#print axioms CRNT.Network.StationaryPermanence.hasSum_one_of_discounted_resetRows
+#print axioms CRNT.Network.StationaryPermanence.exists_unique_stationary_of_resetRows
+#print axioms CRNT.Network.StationaryPermanence.general_stationary_permanence_of_resetRows
 
 namespace StationaryPermanenceAudit
 
