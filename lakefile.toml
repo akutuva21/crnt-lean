@@ -107,6 +107,7 @@ globs = [
   "test.RatioClosureAudit",
   "test.SemanticCorrespondence",
   "test.Smoke",
+  "test.StationaryPermanenceAudit",
   "test.StochasticBirthDeathCounterexample",
   "test.ThermoAudit",
   "test.TierAudit",
