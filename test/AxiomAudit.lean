@@ -1462,3 +1462,19 @@ example : ∃ L : ℝ≥0, LipschitzOnWith L
 /-- info: 'CRNT.Examples.DelayedQuadraticDecay.delayed_global_exists' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Examples.DelayedQuadraticDecay.delayed_global_exists
+
+/-- info: 'CRNT.RatioClosure.RealClosed.realNullstellensatz_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealClosed.realNullstellensatz_unconditional
+
+/-- info: 'CRNT.RatioClosure.RealClosed.hilbert17_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealClosed.hilbert17_unconditional
+
+/-- info: 'CRNT.RatioClosure.RealClosed.branchTransfer_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealClosed.branchTransfer_unconditional
+
+/-- info: 'CRNT.RatioClosure.RealClosed.ratio_certificate_complete_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealClosed.ratio_certificate_complete_unconditional

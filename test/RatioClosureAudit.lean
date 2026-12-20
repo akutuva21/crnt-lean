@@ -4,6 +4,7 @@ import CRNT.Design.ComplexCorank
 import CRNT.Design.RatioGrid
 import CRNT.Design.RealHypersurface
 import CRNT.Design.RationalSpecialization
+import CRNT.Design.RealNullstellensatzComplete
 import CRNT.Examples.RealRatioSquares
 import CRNT.Examples.RatioClosure
 import CRNT.Examples.RatioIncompleteness
@@ -362,3 +363,39 @@ example : Certificate (fun _ : Fin 1 => (X 0 - C 1 : MvPolynomial (Fin 1) ℝ) ^
 /-- info: 'CRNT.RatioClosure.RealCertificate.all_iff_branch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.RatioClosure.RealCertificate.all_iff_branch
+
+/-- info: 'CRNT.RatioClosure.RealClosed.exists_realClosed_extension' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealClosed.exists_realClosed_extension
+
+/-- info: 'CRNT.RatioClosure.RealClosed.exists_isRoot_of_sign_change' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealClosed.exists_isRoot_of_sign_change
+
+/-- info: 'CRNT.RatioClosure.RealClosed.exists_one_var_qe' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealClosed.exists_one_var_qe
+
+/-- info: 'CRNT.RatioClosure.RealClosed.exists_elim_fin' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealClosed.exists_elim_fin
+
+/-- info: 'CRNT.RatioClosure.RealClosed.transfer_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealClosed.transfer_unconditional
+
+/-- info: 'CRNT.RatioClosure.RealClosed.realNullstellensatz_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealClosed.realNullstellensatz_unconditional
+
+/-- info: 'CRNT.RatioClosure.RealClosed.hilbert17_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealClosed.hilbert17_unconditional
+
+/-- info: 'CRNT.RatioClosure.RealClosed.branchTransfer_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealClosed.branchTransfer_unconditional
+
+/-- info: 'CRNT.RatioClosure.RealClosed.ratio_certificate_complete_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealClosed.ratio_certificate_complete_unconditional

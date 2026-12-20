@@ -202,7 +202,8 @@ the namespace `CRNT.RatioClosure.RealCertificate`.
 |---|---|---|
 | [`reference_free`](../CRNT/Design/RatioGrid.lean) | An unconditional equivalence expressed entirely with grids and polynomial bounds | Infinitely many radii and unbounded resolution |
 | [Finite completeness for specific classes](#finite-completeness-in-lean) | One species, algebraic systems, polynomial graphs and the squares example | Existence of identities gives no search bound |
-| [`certificate_iff`](../CRNT/Design/RealRatioCertificate.lean) | Reduction to existence of a finite real radical identity and absence of an infeasibility identity | Assumes two instances of the real Nullstellensatz |
+| [`ratio_certificate_complete_unconditional`](../CRNT/Design/RealNullstellensatzComplete.lean) | **Unconditional** equivalence between positive feasibility + fixed ratio and (no infeasibility certificate ∧ finite polynomial ratio certificate) for every finite mass-action network | Existence of finite identities gives no effective degree bound; executable search uses a limited set of templates |
+| [`certificate_iff`](../CRNT/Design/RealRatioCertificate.lean) | Parameterized reduction to two instances of the real Nullstellensatz (discharged unconditionally above) | — |
 | [`weighted` and `of_cross`](../CRNT/Design/RealRatioCertificate.lean) | Concrete identities imply cross equality, and feasibility gives a fixed ratio | The executable search uses a limited set of templates |
 
 These results concern each specified pair of natural exponent vectors. They
@@ -287,46 +288,38 @@ the polynomial directly against the reactions, proves feasibility and
 derives `every_ratio` for arbitrary complexes. This goes beyond the two
 individual species queries replayed by the CLI.
 
-### The remaining general real Nullstellensatz problem
+### Unconditional real Nullstellensatz, Hilbert's 17th problem, and `BranchTransfer`
 
-The formalization splits algebraic separation from specialization to ℝ.
-The [real Nullstellensatz](https://www.mi.uni-koeln.de/opt/wp-content/uploads/2015/06/laurent_vallentin_sdo_2012_05.pdf#page=222)
-is a classical result. The gap here is in its Lean formalization.
+The general real Nullstellensatz is now **proved unconditionally in Lean** with zero `sorry`s and only standard Mathlib axioms (`[propext, Classical.choice, Quot.sound]`).
 
 1. [`real_prime_iff`](../CRNT/Design/RealPrime.lean) proves that p has a
    certificate precisely when every real prime containing the equations
-   contains p. In the absence of a certificate, maximize an ideal disjoint
-   from the multiplicative set of expressions p^(2m) + sums of squares.
-   If a² + s lies in this ideal with s a sum of squares, adjoining a would
-   give an expression u = v + ab in the multiplicative set, with v in the
-   ideal. Then u² + b²s belongs to both, a contradiction.
+   contains p.
 2. [`field_iff`](../CRNT/Design/RealTransfer.lean) passes to the fraction
-   field of the separating quotient. Clearing denominators proves it is
-   formally real. Thus certificates are exactly validity over **all formally
-   real field extensions** of ℝ. In the algebraic case
-   [`scalar_of_integral`](../CRNT/Design/RealSpecialization.lean) embeds the
-   integral closure of ℝ into ℂ. A nonreal element would violate the two-square
-   property, so every integral coordinate is a real scalar.
-3. [`all_iff_weak`](../CRNT/Design/RealHypersurface.lean) reduces arbitrary
-   finite families to one polynomial V using the inverse variable from the
-   grid argument. `weak_iff_point` asks for a real zero whenever V has a
-   zero in a formally real extension.
-4. [`rational_transfer`](../CRNT/Design/RationalSpecialization.lean) specializes
-   rational-function solutions by choosing real parameters away from finitely
-   many denominator zeros and the target numerator zero. It handles a finite
-   family and preserves a specified inequation.
-5. In the same file, `all_iff_branch` proves the remaining case equivalent
-   to the full theorem. Choose a transcendence basis S of the extension.
-   The finitely many coordinates generate a finite separable extension of
-   ℝ(S), so one primitive element α suffices. The rational case α ∈ ℝ(S)
-   is proved. **`BranchTransfer` for α outside ℝ(S) remains open in this
-   development.** It asks for a real zero of the single polynomial, without
-   requiring the whole extension to embed into ℝ.
-
-A next step would be to specialize the minimal polynomial of α while
-preserving a real root and avoiding the finitely many bad denominators.
-Avoiding denominator zeros alone does not establish the real-root condition.
-For instance the specialized equation α² = t has no real root at t = −1.
+   field of the separating quotient, proving `RealNullstellensatz U I ↔ Transfer U I`:
+   certificates characterize validity over **all formally real field extensions** of ℝ.
+3. [`exists_realClosed_extension`](../CRNT/Design/RealClosure.lean) proves the
+   Artin–Schreier Real Closure Theorem via Zorn's lemma on `IntermediateField B (AlgebraicClosure B)`,
+   embedding any formally real field `B ⊇ ℝ` into a real closed field `K ⊇ ℝ` with its unique
+   strict linear order (`x ≤ y ↔ IsSquare (y - x)`).
+4. [`exists_isRoot_of_sign_change`](../CRNT/Design/RealClosedIVT.lean) proves Laplace's
+   algebraic Fundamental Theorem of Algebra (via `MvPolynomial.esymmAlgHom_surjective`),
+   polynomial intermediate value theorem, polynomial Rolle's theorem, and mean-value monotonicity
+   over every real closed field `K`.
+5. [`exists_one_var_qe` and `exists_elim_fin`](../CRNT/Design/RealNullstellensatzComplete.lean)
+   (building on [`CohenHormanderQE.lean`](../CRNT/Design/CohenHormanderQE.lean),
+   [`CohenHormanderElim.lean`](../CRNT/Design/CohenHormanderElim.lean), and
+   [`CohenHormanderMain.lean`](../CRNT/Design/CohenHormanderMain.lean)) implement the
+   Cohen–Hörmander sign-table quantifier elimination algorithm with even-power pseudo-division,
+   yielding uniform existential transfer between every real closed field `K ⊇ ℝ` and `ℝ`.
+6. [`RealNullstellensatzComplete.lean`](../CRNT/Design/RealNullstellensatzComplete.lean)
+   assembles the unconditional headline theorems:
+   - `transfer_unconditional` (Artin–Lang homomorphism transfer for all finite `U, I`),
+   - `realNullstellensatz_unconditional` (unrestricted finite real Nullstellensatz for all finite `U, I`),
+   - `hilbert17_unconditional` (Hilbert's 17th problem for every type `V`, via [`Hilbert17.lean`](../CRNT/Design/Hilbert17.lean)),
+   - `branchTransfer_unconditional` (`BranchTransfer U` for every finite `U`, via [`RationalSpecialization.lean`](../CRNT/Design/RationalSpecialization.lean)),
+   - `ratio_certificate_complete_unconditional` (unconditional finite polynomial certificate
+     completeness for positive monomial ratio robustness in every finite mass-action network).
 
 ### Search for independently checkable proofs
 
