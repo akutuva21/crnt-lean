@@ -36,6 +36,8 @@ import CRNT.Examples.StochasticFosterInstances
 import CRNT.Examples.TwoLinkageSpan
 import CRNT.Examples.TwoSpeciesEndotactic
 import CRNT.Examples.WeakEndotactic
+import CRNT.Examples.WeakReverseACR
+import CRNT.Examples.ZeroOneTristability
 
 /-!
 # `CRNT.Examples`

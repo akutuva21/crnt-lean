@@ -1498,3 +1498,27 @@ example : ∃ L : ℝ≥0, LipschitzOnWith L
 /-- info: 'CRNT.Network.weaklyReversible_genuinePermanent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.weaklyReversible_genuinePermanent
+
+/-- info: 'CRNT.Network.deficiencyZero_globalAttractor_in_class' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.deficiencyZero_globalAttractor_in_class
+
+/-- info: 'CRNT.Network.deficiencyZero_trajectory_converges' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.deficiencyZero_trajectory_converges
+
+/-- info: 'CRNT.Examples.WeakReverseACR.existsUnique_positiveSteadyState' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.WeakReverseACR.existsUnique_positiveSteadyState
+
+/-- info: 'CRNT.Examples.WeakReverseACR.upper_tolerance_band_of_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.WeakReverseACR.upper_tolerance_band_of_le
+
+/-- info: 'CRNT.Examples.ZeroOneTristability.Net383.exists_five_positiveSteadyStates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.ZeroOneTristability.Net383.exists_five_positiveSteadyStates
+
+/-- info: 'CRNT.Examples.ZeroOneTristability.Net373.exists_four_positiveSteadyStates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.ZeroOneTristability.Net373.exists_four_positiveSteadyStates

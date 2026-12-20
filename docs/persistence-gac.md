@@ -7,14 +7,24 @@ builds on the relative-entropy Lyapunov function and the forward semiflow descri
 [`dynamics.md`](dynamics.md), and on the complex-balanced equilibrium theory in
 [`deficiency.md`](deficiency.md).
 
-The global attractor conjecture is open in general. This document records what is **proven here**,
-what is **gated on explicit hypotheses**, and where the formalization stops. Where a step is
-missing it enters as a named hypothesis (a `Prop`, a structure, or a supplied argument) whenever
-that is possible, so the great majority of what follows is `sorry`-free. Exactly two `sorry`s
-remain in the whole tree: `Dynamics/HighCodimensionSiphonFace.lean`, the residual
-higher-codimension critical-siphon obligation of the Global Attractor chain, and
-`Multistationarity/TrueChemistrySRCriterion.lean`, the ear-decomposition step of the
-Shinar–Feinberg true-SR criterion. A successful build does not close either of them.
+The complex-balanced **global attractor theorem** is **closed** in this library (since commit
+`98f0887`, 11 October 2026) with **zero `sorry`s** and only standard Mathlib axioms
+(`[propext, Classical.choice, Quot.sound]`). The unconditional theorems
+`CRNT.Network.complexBalanced_globalAttractor`, `CRNT.Network.complexBalanced_trajectory_converges`,
+and `CRNT.Network.complexBalanced_uniqueGlobalEquilibrium_in_class` live in
+`Dynamics/GlobalAttractorTheorem.lean` and are pinned by `test/AxiomAudit.lean` and
+`test/PersistenceAudit.lean`. The residual higher-codimension critical-siphon step in
+`Dynamics/HighCodimensionSiphonFace.lean` is discharged by `Network.complexBalanced_forward_floor`
+(`CRNT/Persistence/ComplexBalancedFloor.lean`), a uniform coordinate floor along the orbit built
+from a finite convex-geometry / zero-separating-region construction (`CRNT/Persistence/`, following
+the architecture of Craciun v3 §7–§8) feeding the `PolyhedralBarrier` invariance engine.
+
+What remains a distinct frontier in `crnt-lean` is **general weakly reversible boundedness,
+persistence, and permanence without complex balance** (arbitrary deficiency and arbitrary positive
+rates; see [`docs/late-2026-literature-audit.md`](late-2026-literature-audit.md) for an audit of
+OpenAI's `openai/math` Family 149 and downstream Lean bridges). Where intermediate toric-inclusion
+or permanence hypotheses are still parameterized separately, they enter as explicit `Prop`
+hypotheses, never as `sorry`s or custom axioms.
 
 ## The reduction: GAC ⟺ persistence
 
@@ -417,44 +427,26 @@ form. The sign content of strong endotacticity along the relative-entropy dissip
   `Dynamics/ToricCycleOrderLimits.lean` prove sorted partial-sum and polar-cone results, and
   `Examples/CycleRateNonMonotone.lean` verifies that no cyclic rotation of a particular weakly
   reversible triangle has monotone mass-action rates.
-- **Open:** persistence in general — the remaining gap is that interior orbits must be repelled from
-  *critical*-siphon faces. The codimension-1 non-siphon facet case is proven
-  (`Dynamics/FacetRepulsion.lean`, via `massActionVectorField_pos_of_not_isSiphon` and Butler–McGehee:
-  a non-siphon facet is strictly repelling and traps no ω-point). For critical-siphon facets,
-  `Dynamics/FacetRepulsionAndersonShiu.lean` formalizes the one-sign facet direction and a
-  conditional version of Anderson–Shiu Theorem 3.2: `facet_repelling_of_data` derives the repulsion
-  inequality when the facet direction, a nonnegative reaction contribution, and quantitative
-  monomial-domination bounds are supplied. `exists_positiveReaction_below_of_negativeReaction`
-  now derives, for each negative reaction, a positive reaction in its weakly reversible component
-  whose source is strictly smaller on every facet species. The witness may vary by reaction, so
-  the proof does not assume a global ordering across disconnected linkage classes.
-  `facet_repelling_of_reactionwise_data` now assembles this shape of estimate when each negative
-  term is controlled by the full nonnegative contribution. `facet_repelling_of_local_monomial_bounds`
-  combines the cycle witnesses, exponent comparison, complementary-factor bounds, coefficient
-  ratios, and sum estimate into local repulsion. `exists_uniform_complement_monomial_bounds`,
-  `exists_uniform_reaction_coefficient_bound`, and `exists_small_facet_parameters` now derive the
-  required constants uniformly on a neighborhood. `facet_repelling_near_facet_point` packages
-  these choices, while `facet_repelling_near_facet_point_of_facet` also derives the signed facet
-  direction from the codimension-one projection-rank condition and a compatible positive point.
-  In `Dynamics/GlobalAttractorTheorem.lean` the maximal boundary zero face is chosen by
-  `exists_maximal_zeroSet_omegaPoint`; when its codimension is one the orbit is contradicted by
-  `no_omegaLimit_meets_locally_repelling_face` applied through
-  `facet_repelling_near_facet_point_of_facet`. When the maximal boundary face is not a facet,
-  `highCodimension_of_not_facet` rules out the degenerate zero-projection case and also returns
-  `2 ≤ Pmax.card`, and the branch is discharged by
-  `exists_positive_omegaPoint_of_highCodimension_siphonFace` in `Dynamics/HighCodimensionSiphonFace.lean`.
-  That theorem is where the one remaining GAC `sorry` lives, so `complexBalanced_genuinePermanent`
-  inherits it from exactly one place instead of from an open branch of the main argument. The
-  supporting face-codimension and barrier machinery added alongside it — `Dynamics/FaceCodimension.lean`,
-  `Dynamics/FaceDirectionCone.lean`, `Dynamics/OrbitRegularity.lean`,
-  `Dynamics/ToricBarrierTrapping.lean`, `Dynamics/ToricBarrierExplicit.lean`,
-  `Geometry/PolyhedralBarrier.lean`, `Geometry/ConvexBarrierObstruction.lean` and
-  `Geometry/FanFaceLattice.lean` — is `sorry`-free, and `test/ToricBarrierAudit.lean` pins the
-  axiom set of each entry point so none of them can silently acquire `sorryAx`.
-  Anderson's single-linkage tier argument is also not
-  formalized. Also open: in the toric-inclusion approach, the six explicit hypotheses
-  enumerated above, none assembled into a persistence or GAC conclusion; and, in the permanence route,
-  `StronglyEndotactic ⇒ permanent`.
+- **Closed (complex-balanced GAC) vs. remaining frontier (general weakly reversible persistence):**
+  For complex-balanced mass-action systems, the full Global Attractor Theorem is now proved
+  unconditionally with zero `sorry`s and standard Mathlib axioms only:
+  - `CRNT.Network.complexBalanced_globalAttractor` (`Dynamics/GlobalAttractorTheorem.lean`):
+    flow-level global attraction on every positive stoichiometric compatibility class.
+  - `CRNT.Network.complexBalanced_trajectory_converges` (`Dynamics/GlobalAttractorTheorem.lean`):
+    every genuine positive forward trajectory in the class converges to the unique positive
+    complex-balanced equilibrium (`complexBalanced_uniqueGlobalEquilibrium_in_class`).
+  - The codimension-1 non-siphon facet case (`Dynamics/FacetRepulsion.lean`), the codimension-1
+    critical-siphon facet case (`Dynamics/FacetRepulsionAndersonShiu.lean`), and the higher-codimension
+    critical-siphon branch (`Dynamics/HighCodimensionSiphonFace.lean`) are all closed without `sorry`,
+    discharged via `Network.complexBalanced_forward_floor` (`CRNT/Persistence/ComplexBalancedFloor.lean`)
+    and the twelve supporting modules under `CRNT/Persistence/` feeding `PolyhedralBarrier` through
+    `barrier_le_of_local_descent_in_band`. Both `test/AxiomAudit.lean` and `test/PersistenceAudit.lean`
+    pin the axiom set `[propext, Classical.choice, Quot.sound]` on these entry points.
+  - What remains open inside `crnt-lean` itself is **non-complex-balanced weakly reversible
+    boundedness, persistence, and permanence** (arbitrary deficiency and arbitrary positive rates),
+    along with `StronglyEndotactic ⇒ permanent` and the standalone set-valued Nagumo/Filippov
+    viability converse. See [`docs/late-2026-literature-audit.md`](late-2026-literature-audit.md)
+    for the audit of `openai/math` Family 149 and downstream Lean formalizations.
 
 ## Modules
 
