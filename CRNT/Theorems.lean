@@ -17,6 +17,7 @@ import CRNT.Theorems.DeficiencyZero.Dissipation
 import CRNT.Theorems.DeficiencyZero.EntropyDissipation
 import CRNT.Theorems.DeficiencyZero.Existence
 import CRNT.Theorems.DeficiencyZero.GeneralKinetics
+import CRNT.Theorems.DeficiencyZero.GlobalAttractor
 import CRNT.Theorems.DeficiencyZero.HornCharacterization
 import CRNT.Theorems.DeficiencyZero.Lyapunov
 import CRNT.Theorems.DeficiencyZero.NoPeriodicOrbit
