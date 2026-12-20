@@ -10,6 +10,7 @@ import CRNT.Examples.DecoratedCellsInstance
 import CRNT.Examples.DelayedDimerization
 import CRNT.Examples.DelayedQuadraticDecay
 import CRNT.Examples.DimerCLT
+import CRNT.Examples.DimerRobustness
 import CRNT.Examples.EndotacticConservative
 import CRNT.Examples.EnzymeIntermediate
 import CRNT.Examples.EnzymeQSSAUnconditional
@@ -27,6 +28,7 @@ import CRNT.Examples.LotkaPeriodic
 import CRNT.Examples.MinimalDGCritical
 import CRNT.Examples.NoDrainableUnbounded
 import CRNT.Examples.OneReactionAtom
+import CRNT.Examples.OpenRobustness
 import CRNT.Examples.ProductFormErgodicInstance
 import CRNT.Examples.RatioClosure
 import CRNT.Examples.RatioIncompleteness

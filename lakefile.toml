@@ -85,6 +85,7 @@ globs = [
   "test.AxiomAudit",
   "test.BanajiCraciunAudit",
   "test.DrainableSiphonAudit",
+  "test.DynamicalRobustnessAudit",
   "test.FacetAudit",
   "test.FieldMapAudit",
   "test.FosterAudit",
