@@ -1478,3 +1478,23 @@ example : ∃ L : ℝ≥0, LipschitzOnWith L
 /-- info: 'CRNT.RatioClosure.RealClosed.ratio_certificate_complete_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.RatioClosure.RealClosed.ratio_certificate_complete_unconditional
+
+/-- info: 'CRNT.Persistence.exists_compact_wr_family' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Persistence.exists_compact_wr_family
+
+/-- info: 'CRNT.Network.dot_massActionField_pos_of_weaklyReversible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.dot_massActionField_pos_of_weaklyReversible
+
+/-- info: 'CRNT.Network.weaklyReversible_permanent_varK_convex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_permanent_varK_convex
+
+/-- info: 'CRNT.Network.weaklyReversible_permanent_varK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_permanent_varK
+
+/-- info: 'CRNT.Network.weaklyReversible_genuinePermanent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_genuinePermanent
