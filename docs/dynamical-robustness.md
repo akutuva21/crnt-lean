@@ -10,6 +10,8 @@ orbit contributes its average over one period.
 | Available evidence | Result |
 |---|---|
 | A continuous forward semiflow on a compact metrizable K | [`Forward.uniform_iff` and `Forward.closure_iff`](../CRNT/Design/FlowCompleteness.lean) characterize long-run regulation exactly. |
+| A compact K carrying a continuous mass-action semiflow | [`Solves.invariant_iff_balanced` and `Solves.polynomial_iff`](../CRNT/Design/Liouville.lean) identify invariant laws and characterize regulation by a single polynomial test per tolerance. |
+| Weak reversibility, positive limiting anchor and pointwise regulation on all positive trajectories | [`TimeRegulated.transfer_growth` and `polynomial_setpoint`](../CRNT/Design/StationaryMoments.lean) give stationary convergence for continuous outputs of at most exponential growth, including all polynomials. |
 | A conservative mass-action network, such a flow solving its ODE on K, and zero mean for every invariant flow probability | [`conservative_flow_transfer`](../CRNT/Design/ConservativeFlowTransfer.lean) gives vanishing stationary mean uniformly across classes whose reachable count densities all lie in K. |
 | Zero mean for every probability satisfying the polynomial Liouville equations on K | [`complete`](../CRNT/Design/RobustnessTransfer.lean) gives approximate polynomial tests at every accuracy. These control both [time averages](../CRNT/Design/LongRunOutput.lean) and stationary means. |
 | Weak reversibility and a positive limiting anchor, allowing unbounded count classes | [`weakly_reversible_transfer`](../CRNT/Design/WeaklyReversibleTransfer.lean) gives stationary transfer for bounded continuous outputs satisfying the polynomial criterion on the permanence band. |
@@ -52,7 +54,24 @@ class. Weak reversibility is unnecessary for this implication.
 Write Dp = ∇p · F for the mass-action field F. A probability on K is
 `Balanced` when ∫ Dp dμ = 0 for every polynomial p. [`Solves.balanced`](../CRNT/Design/ConservativeFlowTransfer.lean)
 proves this for every invariant probability of a solving flow on K.
-The reverse implication remains open in this formalization.
+[The converse](../CRNT/Design/Liouville.lean) holds on every compact K
+carrying such a continuous solving semiflow. No reversibility is needed.
+
+The key [transport estimate](../CRNT/Design/LieTransport.lean) applies to
+any bounded linear map Q that vanishes on polynomial drifts. Iterating the
+integral equation for a transported polynomial p gives
+
+    ‖Q(p ∘ Φₜ − p)‖ ≤ 2 ‖Q‖ A binom(m+n,n) (d M t)ⁿ.
+
+Here d and M bound the degree and size of the field, while m and A depend
+on p. [Polynomial growth estimates](../CRNT/Design/LieGrowth.lean) allow
+the same short interval 2dMt < 1 for every p. Taking n to infinity, then
+using Stone–Weierstrass and subdividing time, gives invariance on all
+continuous functions. Taking Q to be integration proves the converse.
+Taking Q to be the quotient by the closed space of polynomial drifts
+identifies that space with the closed span of flow differences. Thus on
+such K uniform regulation is equivalent to finding, for every ε > 0,
+**one** polynomial p with |h − Dp| < ε throughout K.
 
 For continuous h on the ambient concentration space and compact K,
 `Regulated` means ∫ h dμ = 0 for every balanced probability on K. The exact
@@ -78,7 +97,18 @@ holds for every count, including counts at which some reactions are disabled.
 
 Here Eₚ is continuous, hence bounded on K × [0,1].
 
-## Unbounded classes
+## From individual trajectories to unbounded classes
+
+For weakly reversible networks with a finite nonempty species set and a
+continuous h, [`timeRegulated_iff`](../CRNT/Design/DeterministicTransfer.lean)
+equates pointwise convergence of the average of h to zero on **every**
+positive forward solution with the single-test criterion on **every**
+compact subset of the positive orthant. Even a noninvariant compact subset
+fits inside a [common compact positive trapping region](../CRNT/Persistence/UnconditionalWRPersistence.lean).
+On that region dominated convergence gives zero mean under every invariant
+law, hence uniform regulation. In reverse, each positive solution stays in
+a compact positive region, where endpoint terms divided by T vanish.
+
 
 Assume a finite nonempty species set, weak reversibility and count anchors
 o(V) with o(V)/V tending to a strictly positive vector. The
@@ -90,6 +120,16 @@ shifts each test below zero inside a larger box and extends it by zero.
 Jumps entering from outside have the favorable sign. The additional cost is
 at most C V times the outside mass, absorbed into the inverse-volume bound.
 This avoids assumptions about moments of arbitrary unbounded outputs.
+
+For |h(z)| ≤ A exp(B ∑ᵢ zᵢ) on nonnegative densities,
+[`rate_growth`](../CRNT/Design/StationaryMoments.lean) proves absolute
+summability and the bound ε + D/V on the full stationary mean error if
+the two tests exist at slack ε on every positive band. Above a fixed
+multiple of V, the per-state bound exp(−∑ᵢ nᵢ) absorbs both output growth
+and a factor V. This controls the error from clipping the observable.
+Every polynomial satisfies the growth condition. With pointwise regulation
+one can choose arbitrarily small positive slack, giving convergence without
+a specified rate. Exact tests give the inverse-volume rate.
 
 For the stronger inequality Dp ≤ −g², testing the bounded loss min(1,g²)
 gives, for every δ > 0 and all sufficiently large V,
@@ -112,18 +152,19 @@ concentration guarantee.
   The deterministic field is 3(1 − x²). The two pairs cannot simultaneously
   balance. Lean proves stationary concentration near one for every positively
   anchored family without a stationary distribution formula.
+  `mean_square` also gives E[(n/V − 1)²] ≤ D/V without truncation.
+  The audit uses D(−x/3) = x² − 1 to prove deterministic regulation of
+  x² and transfer its setpoint one to the stationary raw second moment.
 
 Run `lake build test.DynamicalRobustnessAudit` for the
 [axiom checks and regression examples](../test/DynamicalRobustnessAudit.lean).
 
 ## Remaining questions
 
-1. Does polynomial balance imply flow invariance on every compact invariant
-   mass-action region? One route is to approximate transported tests together
-   with their derivatives along F. Uniform approximation of values alone does
-   not justify passing derivatives through the limit.
-2. Can the direct flow argument be localized to unbounded classes with
-   finite-time tracking uniform over an inner band?
-3. Which tail estimates suffice to transfer unbounded means and higher
-   moments with quantitative error? Can the constants be computed from a
-   supplied polynomial certificate?
+1. Can one limit the deterministic hypothesis to trajectories selected by
+   a given family of anchored classes? Which invariant laws can actually
+   arise as large-volume limits?
+2. Can we bound the degree needed at tolerance ε and compute the constants
+   and volume threshold from a supplied certificate?
+3. Which networks outside weak reversibility admit both the compact trapping
+   regions and stationary tail estimates needed for this argument?

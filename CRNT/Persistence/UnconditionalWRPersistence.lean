@@ -217,30 +217,22 @@ theorem weaklyReversible_confined_uniform (N : Network S) (κ : N.RateConstants)
   obtain ⟨η, M, hη, hηM, hconf⟩ := N.weaklyReversible_confined_varK_uniform hwr hρpos hx₀
   exact ⟨η, M, hη, hηM, fun γ hγ0 hsol => hconf (fun _ => κ) γ (fun _ _ => hκband) hγ0 hsol⟩
 
-/-- **Unconditional global existence and compact confinement for weakly reversible systems.**
-For any finite weakly reversible mass-action network `N`, any positive rate vector `κ`, and any
-positive initial state `x₀`, there exists a **genuine global forward solution** `γ : ℝ → Concentration S`
-defined on all of `[0, ∞)` (ruling out finite-time blowup) together with `0 < η ≤ M` such that
-`γ 0 = x₀` and `γ t ∈ [η, M]^S` for all `t ≥ 0`.
+open scoped NNReal
 
-Constructed by applying `ODE.exists_isIntegralCurve` to the globally bounded Lipschitz cutoff
-`N.massActionVectorField κ ∘ clampBox (2 * M)` (`exists_cutoff`), trapping the cutoff orbit inside
-the compact polyhedral region `P ⊆ [η, M]^S` via `exists_compact_wr_region` (where the enlarged
-band lies in `(0, 2 * M]^S`, so `clampBox (2 * M)` is the identity throughout the band), and hence
-collapsing the clamp along the entire forward orbit. -/
-theorem weaklyReversible_exists_global_confined_solution (N : Network S) (κ : N.RateConstants)
-    (hwr : N.WeaklyReversible) {x₀ : Concentration S} (hx₀ : x₀.Positive) :
-    ∃ (γ : ℝ → Concentration S) (η M : ℝ),
-      0 < η ∧ η ≤ M ∧ γ 0 = x₀ ∧
-      (∀ t : ℝ, 0 ≤ t → HasDerivAt γ (N.massActionVectorField κ (γ t)) t) ∧
-      (∀ t : ℝ, 0 ≤ t → ∀ s : S, η ≤ γ t s ∧ γ t s ≤ M) := by
+/-- A single compact positive forward-invariant polytope and a continuous
+solving flow for an entire compact family of positive initial conditions. -/
+theorem weaklyReversible_compact_flow (N : Network S) [Nonempty S] (κ : N.RateConstants)
+    (hwr : N.WeaklyReversible) (U : Set (Concentration S)) (hc : IsCompact U)
+    (hne : U.Nonempty) (hp : ∀ x ∈ U, x.Positive) :
+    ∃ (P : Set (Concentration S)) (η M : ℝ) (φ : Flow ℝ≥0 (Concentration S))
+      (G : Concentration S → ℝ → Concentration S),
+      U ⊆ P ∧ IsCompact P ∧ 0 < η ∧ η ≤ M ∧
+      (∀ x ∈ P, ∀ s, η ≤ x s ∧ x s ≤ M) ∧
+      (∀ x, G x 0 = x) ∧ (∀ x (t : ℝ≥0), φ t x = G x t) ∧
+      ∀ x ∈ P, ∀ t : ℝ, 0 ≤ t → G x t ∈ P ∧
+        HasDerivAt (G x) (N.massActionVectorField κ (G x t)) t := by
   set n := Fintype.card S with hn
-  rcases Nat.eq_zero_or_pos n with hn0 | hnpos
-  · refine ⟨fun _ => x₀, 1, 1, one_pos, le_rfl, rfl, fun t _ => ?_, fun _ _ s => ?_⟩
-    · have hzero : N.massActionVectorField κ x₀ = 0 := by
-        funext s; exact absurd (Fintype.card_pos_iff.mpr ⟨s⟩) (by omega)
-      rw [hzero]; exact hasDerivAt_const t x₀
-    · exact absurd (Fintype.card_pos_iff.mpr ⟨s⟩) (by omega)
+  have hnpos : 1 ≤ n := Fintype.card_pos
   obtain ⟨e⟩ : Nonempty (S ≃ Fin n) := ⟨Fintype.equivFin S⟩
   let D : Complex S × Complex S → Fin n → ℝ :=
     fun p q => ((p.1 (e.symm q) : ℝ) - p.2 (e.symm q))
@@ -300,14 +292,43 @@ theorem weaklyReversible_exists_global_confined_solution (N : Network S) (κ : N
   have htrlog : ∀ (h : Fin n → ℝ) (x : S → ℝ),
       ∑ q, h q * log (x (e.symm q)) = ∑ s, h (e s) * log (x s) := by
     intro h x; rw [← Equiv.sum_comp e (fun q => h q * log (x (e.symm q)))]; simp
-  obtain ⟨ι, hFι, hNι, a, b, R', η, M, hR', hη, hηM, hstart, hbox, hband, hvalid⟩ :=
-    exists_compact_wr_region (by omega : 1 ≤ n) H hsym δ (x₀ ∘ e.symm) (fun q => hx₀ _)
+  obtain ⟨ι,hFι,hNι,a,bf,L₀,_,_,_,hcont,slice⟩ :=
+    exists_compact_wr_family hnpos H hsym δ
   have : Fintype ι := hFι
   have : Nonempty ι := hNι
+  let v := fun i (x : Concentration S) => fdot (a i) (x ∘ e.symm)
+  have hv : ∀ i, Continuous (v i) := by
+    intro i
+    unfold v fdot
+    exact continuous_finsetSum _ fun j _ => continuous_const.mul (continuous_apply _)
+  choose y hy hmin using fun i => hc.exists_isMinOn hne (hv i).continuousOn
+  choose L hL hlarge using fun i => hcont (y i ∘ e.symm) (fun q => hp _ (hy i) _)
+  let M := Finset.univ.sup' Finset.univ_nonempty L
+  have hLM : ∀ i, L i ≤ M := fun i => Finset.le_sup' L (mem_univ i)
+  obtain ⟨i₀⟩ := hNι
+  obtain ⟨R',η,hR',hη,hηM,hbox,hband,hvalid⟩ := slice M ((hL i₀).trans (hLM i₀))
+  let b := bf M
+  let P : Set (Concentration S) := {x | ∀ i, b i ≤ v i x}
+  have hsub : U ⊆ P := fun x hx i => (hlarge i M (hLM i) i).le.trans (hmin i hx)
+  have hP : ∀ x ∈ P, ∀ s, η ≤ x s ∧ x s ≤ M := by
+    intro x hx s
+    simpa using hbox (x ∘ e.symm) hx (e s)
+  have hcompact : IsCompact P := by
+    have hclosed : IsClosed P := by
+      simp only [P, Set.ofPred_forall]
+      exact isClosed_iInter fun i => isClosed_le continuous_const (hv i)
+    exact (isCompact_Icc (a := fun _ : S => η) (b := fun _ => M)).of_isClosed_subset hclosed
+      (fun x hx => ⟨fun s => (hP x hx s).1,fun s => (hP x hx s).2⟩)
   set B : ℝ := 2 * M with hBdef
   have hBnn : 0 ≤ B := by linarith
   obtain ⟨Klip, Mbd, hlip, hbd⟩ := N.exists_cutoff κ hBnn
-  obtain ⟨γ, hγ0, hγd⟩ := ODE.exists_isIntegralCurve hlip hbd x₀
+  obtain ⟨φ,G,hG0,hGd,hφ⟩ := ODE.exists_flow hlip hbd
+  refine ⟨P,η,M,φ,G,hsub,hcompact,hη,hηM,hP,hG0,hφ,?_⟩
+  intro x₀ hx₀
+  let γ := G x₀
+  have hγ0 : γ 0 = x₀ := hG0 _
+  have hγd := hGd x₀
+  have hstart : ∀ i, b i ≤ fdot (a i) (x₀ ∘ e.symm) := hx₀
   let aS : ι → S → ℝ := fun i s => a i (e s)
   have hdotS : ∀ i (x : S → ℝ), fdot (a i) (x ∘ e.symm) = ∑ s, aS i s * x s := by
     intro i x
@@ -363,25 +384,54 @@ theorem weaklyReversible_exists_global_confined_solution (N : Network S) (κ : N
         simpa [D] using this)
       rw [hLapp, Function.comp_apply, hclamp]
       linarith)
-  have hconf : ∀ t : ℝ, 0 ≤ t → ∀ s : S, η ≤ γ t s ∧ γ t s ≤ M := by
-    intro t ht s
-    have hb := hinv t ht
-    rw [barrier_le_iff] at hb
-    have hin : ∀ i, b i ≤ fdot (a i) (γ t ∘ e.symm) := by
-      intro i
-      have := hb i
-      rw [hLapp] at this
-      rw [hdotS]
-      simp only [b'] at this
-      linarith
-    have := hbox _ hin (e s)
-    simpa using this
-  refine ⟨γ, η, M, hη, hηM, hγ0, fun t ht => ?_, hconf⟩
-  have hclamp : clampBox B (γ t) = γ t := clampBox_eq_of_mem fun s => by
-    have ⟨hlo, hhi⟩ := hconf t ht s
+  intro t ht
+  have hb := hinv t ht
+  rw [barrier_le_iff] at hb
+  have hin : γ t ∈ P := by
+    intro i
+    change b i ≤ fdot (a i) (γ t ∘ e.symm)
+    have := hb i
+    rw [hLapp] at this
+    rw [hdotS]
+    simp only [b'] at this
+    linarith
+  refine ⟨hin,?_⟩
+  have hclamp : clampBox B (G x₀ t) = G x₀ t := clampBox_eq_of_mem fun s => by
+    have ⟨hlo,hhi⟩ := hP (G x₀ t) hin s
     rw [abs_le]; exact ⟨by linarith, by linarith⟩
-  have hd := hγd t
-  simpa only [Function.comp_apply, hclamp] using hd
+  simpa only [Function.comp_apply,hclamp] using hγd t
+
+/-- **Unconditional global existence and compact confinement for weakly reversible systems.**
+For any finite weakly reversible mass-action network `N`, any positive rate vector `κ`, and any
+positive initial state `x₀`, there exists a **genuine global forward solution** `γ : ℝ → Concentration S`
+defined on all of `[0, ∞)` (ruling out finite-time blowup) together with `0 < η ≤ M` such that
+`γ 0 = x₀` and `γ t ∈ [η, M]^S` for all `t ≥ 0`.
+
+Constructed by applying `ODE.exists_flow` to the globally bounded Lipschitz cutoff
+`N.massActionVectorField κ ∘ clampBox (2 * M)` (`exists_cutoff`), trapping the cutoff orbit inside
+the compact polyhedral region `P ⊆ [η, M]^S` via `weaklyReversible_compact_flow` (where the enlarged
+band lies in `(0, 2 * M]^S`, so `clampBox (2 * M)` is the identity throughout the band), and hence
+collapsing the clamp along the entire forward orbit. -/
+theorem weaklyReversible_exists_global_confined_solution (N : Network S) (κ : N.RateConstants)
+    (hwr : N.WeaklyReversible) {x₀ : Concentration S} (hx₀ : x₀.Positive) :
+    ∃ (γ : ℝ → Concentration S) (η M : ℝ),
+      0 < η ∧ η ≤ M ∧ γ 0 = x₀ ∧
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt γ (N.massActionVectorField κ (γ t)) t) ∧
+      (∀ t : ℝ, 0 ≤ t → ∀ s : S, η ≤ γ t s ∧ γ t s ≤ M) := by
+  set n := Fintype.card S with hn
+  rcases Nat.eq_zero_or_pos n with hn0 | hnpos
+  · refine ⟨fun _ => x₀, 1, 1, one_pos, le_rfl, rfl, fun t _ => ?_, fun _ _ s => ?_⟩
+    · have hzero : N.massActionVectorField κ x₀ = 0 := by
+        funext s; exact absurd (Fintype.card_pos_iff.mpr ⟨s⟩) (by omega)
+      rw [hzero]; exact hasDerivAt_const t x₀
+    · exact absurd (Fintype.card_pos_iff.mpr ⟨s⟩) (by omega)
+  have : Nonempty S := Fintype.card_pos_iff.mp hnpos
+  obtain ⟨P,η,M,_,G,hsub,_,hη,hηM,hP,h0,_,hs⟩ :=
+    N.weaklyReversible_compact_flow κ hwr {x₀} isCompact_singleton (Set.singleton_nonempty _)
+      (by simpa using hx₀)
+  have hx := hsub (Set.mem_singleton x₀)
+  exact ⟨G x₀,η,M,hη,hηM,h0 x₀,fun t ht => (hs x₀ hx t ht).2,
+    fun t ht => hP _ (hs x₀ hx t ht).1⟩
 
 /-- **Unconditional uniqueness of forward solutions for weakly reversible mass-action systems.**
 Any two genuine forward solutions from the same positive initial state `x₀` agree for all `t ≥ 0`. -/

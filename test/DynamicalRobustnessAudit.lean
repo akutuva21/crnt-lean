@@ -27,6 +27,36 @@ example : ∃ D : ℝ, ∀ᶠ V : ℝ in atTop, ∃ hv : 0 < V,
   Examples.OpenRobustness.concentration (o := fun V _ => ⌊V⌋₊) (x := fun _ => 1)
     (fun _ => one_pos) (fun _ => tendsto_nat_floor_div_atTop)
 
+open CRNT.Examples.OpenRobustness MvPolynomial
+
+/-- The open-network output x² has time average one. Its centered value
+is exactly the drift of −x/3. -/
+theorem second_moment_time : TimeRegulated net k (fun x => x () ^ 2 - 1) := by
+  apply (timeRegulated_iff wr (by fun_prop)).mpr
+  intro U _ _ ε he
+  refine ⟨C (-(1/3 : ℝ)) * X (),fun x _ => ?_⟩
+  have hi : drift net k (C (-(1/3 : ℝ)) * X ()) x = x () ^ 2 - 1 := by
+    simp [drift,Dynamical.slope,Network.massActionVectorField_apply,Fin.sum_univ_four,
+      Network.massActionRate,k,Complex.massActionMonomial,Network.reactionVector,Reaction.vector]
+    ring
+  rw [hi, sub_self, abs_zero]
+  exact he
+
+/-- Check the full route from deterministic time averages to the raw
+second moment, including existence and summability at large volumes. -/
+example {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ V : ℝ in atTop, ∃ hv : 0 < V,
+      let law := Network.StationaryPermanence.InvariantOn net (net.volumeScale k V hv)
+        (fun _ => ⌊V⌋₊)
+      (∃ π, law π) ∧ ∀ π, law π →
+        Summable (fun n => π n * ((n () : ℝ) / V)^2) ∧
+        |(∑' n, π n * ((n () : ℝ) / V)^2) - 1| < ε := by
+  have hr : TimeRegulated net k (fun x => eval x (X () ^ 2) - 1) := by
+    simpa using second_moment_time
+  simpa only [mean,density,map_pow,eval_X] using
+    polynomial_setpoint (X () ^ 2) 1 hr wr (x := fun _ => 1) (o := fun V _ => ⌊V⌋₊)
+      (fun _ => one_pos) (fun _ => tendsto_nat_floor_div_atTop) he
+
 end DynamicalAudit
 
 /-- info: 'CRNT.Dynamical.lower_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -116,3 +146,67 @@ end DynamicalAudit
 /-- info: 'CRNT.Dynamical.Forward.exists_invariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Dynamical.Forward.exists_invariant
+
+/-- info: 'CRNT.Dynamical.Major.step' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Dynamical.Major.step
+
+/-- info: 'CRNT.Dynamical.Solves.transport_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Dynamical.Solves.transport_eq
+
+/-- info: 'CRNT.Dynamical.Solves.invariant_iff_balanced' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Dynamical.Solves.invariant_iff_balanced
+
+/-- info: 'CRNT.Dynamical.Solves.closures' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Dynamical.Solves.closures
+
+/-- info: 'CRNT.Dynamical.Solves.polynomial_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Dynamical.Solves.polynomial_iff
+
+/-- info: 'CRNT.Dynamical.Forward.uniform_of_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Dynamical.Forward.uniform_of_pointwise
+
+/-- info: 'CRNT.Dynamical.TimeRegulated.approximate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Dynamical.TimeRegulated.approximate
+
+/-- info: 'CRNT.Dynamical.timeRegulated_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Dynamical.timeRegulated_iff
+
+/-- info: 'CRNT.Dynamical.TimeRegulated.transfer' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Dynamical.TimeRegulated.transfer
+
+/-- info: 'CRNT.Dynamical.polynomial_growth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Dynamical.polynomial_growth
+
+/-- info: 'CRNT.Dynamical.rate_growth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Dynamical.rate_growth
+
+/-- info: 'CRNT.Dynamical.TimeRegulated.transfer_growth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Dynamical.TimeRegulated.transfer_growth
+
+/-- info: 'CRNT.Dynamical.polynomial_setpoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Dynamical.polynomial_setpoint
+
+/-- info: 'CRNT.Network.weaklyReversible_compact_flow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_compact_flow
+
+/-- info: 'CRNT.Examples.OpenRobustness.mean_square' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.OpenRobustness.mean_square
+
+/-- info: 'DynamicalAudit.second_moment_time' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms DynamicalAudit.second_moment_time

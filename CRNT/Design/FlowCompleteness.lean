@@ -98,6 +98,23 @@ private theorem lower_average {h : C(K, ℝ)} (hl : Lower φ.differences h)
   linarith [(div_lt_iff₀ hT).mp hsmall,(abs_le.mp (hB T hT.le x)).1]
 
 omit [T2Space K] in
+theorem average_difference (h : C(K,ℝ)) {T : ℝ} (ht : 0 < T) :
+    h - T⁻¹ • (∫ t in (0:ℝ)..T, φ.orbit h t) ∈ closure (φ.differences : Set C(K,ℝ)) := by
+  let F := fun t => h - φ.orbit h t
+  have hc : Continuous F := continuous_const.sub (φ.orbit h).continuous
+  have hm := φ.differences.convex.set_average_mem_closure (μ := volume) (t := Ioc 0 T)
+    (f := F) (by simp [Real.volume_Ioc,ht]) (by simp)
+    ((ae_restrict_mem measurableSet_Ioc).mono fun t h' => Submodule.subset_span
+      ⟨h,t,h'.1.le,rfl⟩) ((hc.intervalIntegrable 0 T).1)
+  rw [setAverage_eq,Real.volume_real_Ioc,sub_zero,max_eq_left ht.le,
+    ← intervalIntegral.integral_of_le ht.le] at hm
+  unfold F at hm
+  rw [intervalIntegral.integral_sub intervalIntegrable_const
+    ((φ.orbit h).continuous.intervalIntegrable _ _), intervalIntegral.integral_const,
+    sub_zero,smul_sub,inv_smul_smul₀ ht.ne'] at hm
+  exact hm
+
+omit [T2Space K] in
 theorem approximate {h : C(K, ℝ)} (hu : φ.UniformZero h) :
     h ∈ closure (φ.differences : Set C(K, ℝ)) := by
   refine isClosed_closure.mem_of_tendsto (f := fun T : ℝ =>
@@ -115,19 +132,7 @@ theorem approximate {h : C(K, ℝ)} (hu : φ.UniformZero h) :
     rw [← hx, Real.norm_eq_abs, ← div_eq_inv_mul]
     exact ht x
   · filter_upwards [eventually_gt_atTop 0] with T ht
-    let F := fun t => h - φ.orbit h t
-    have hc : Continuous F := continuous_const.sub (φ.orbit h).continuous
-    have hm := φ.differences.convex.set_average_mem_closure (μ := volume) (t := Ioc 0 T)
-      (f := F) (by simp [Real.volume_Ioc,ht]) (by simp)
-      ((ae_restrict_mem measurableSet_Ioc).mono fun t h' => Submodule.subset_span
-        ⟨h,t,h'.1.le,rfl⟩) ((hc.intervalIntegrable 0 T).1)
-    rw [setAverage_eq,Real.volume_real_Ioc,sub_zero,max_eq_left ht.le,
-      ← intervalIntegral.integral_of_le ht.le] at hm
-    unfold F at hm
-    rw [intervalIntegral.integral_sub intervalIntegrable_const
-      ((φ.orbit h).continuous.intervalIntegrable _ _), intervalIntegral.integral_const,
-      sub_zero,smul_sub,inv_smul_smul₀ ht.ne'] at hm
-    exact hm
+    exact φ.average_difference h ht
 
 
 variable [MeasurableSpace K] [BorelSpace K] [TopologicalSpace.PseudoMetrizableSpace K]

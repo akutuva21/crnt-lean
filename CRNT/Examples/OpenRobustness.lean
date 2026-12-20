@@ -1,4 +1,4 @@
-import CRNT.Design.WeaklyReversibleTransfer
+import CRNT.Design.StationaryMoments
 
 /-! # Concentration without complex balance or a conservation law
 
@@ -52,5 +52,36 @@ theorem concentration {o : ℝ → Unit → ℕ} {x : Concentration Unit} (hx : 
   obtain ⟨a,b,l⟩ := localize_wr wr k hx ho
   exact l.concentration (fun z => z () - 1) ((X () - 1)^2)
     (fun z hz => dissipates z (l.positive.le.trans (hz.1 ())))
+
+/-- A stronger conclusion than the probability bound. The squared error
+is integrable without truncation and its stationary mean is O(1/V). -/
+theorem mean_square {o : ℝ → Unit → ℕ} {x : Concentration Unit} (hx : x.Positive)
+    (ho : ∀ i, Tendsto (fun V => (o V i : ℝ) / V) atTop (𝓝 (x i))) :
+    ∃ D : ℝ, ∀ᶠ V : ℝ in atTop, ∃ hv : 0 < V,
+      let law := InvariantOn net (net.volumeScale k V hv) (o V)
+      (∃ π, law π) ∧ ∀ π, law π →
+        Summable (fun n => π n * ((n () : ℝ) / V - 1)^2) ∧
+        (∑' n, π n * ((n () : ℝ) / V - 1)^2) ≤ D/V := by
+  let f := fun z : Concentration Unit => (z () - 1)^2
+  have hg : ExponentialGrowth f := by
+    convert polynomial_growth ((X () - 1)^2) using 1
+    funext z
+    simp [f]
+  have certs : ∀ a b : ℝ, 0 < a → a ≤ b →
+      Bound net k (band Unit a b) f 0 ∧ Bound net k (band Unit a b) (-f) 0 := by
+    intro a b ha _
+    constructor
+    · exact ⟨0,fun z _ => by simp [drift,Dynamical.slope,f,sq_nonneg]⟩
+    · refine ⟨(X () - 1)^2,fun z hz => ?_⟩
+      rw [add_zero]
+      exact dissipates z (ha.le.trans (hz.1 ()))
+  obtain ⟨D,hd⟩ := rate_growth wr (by unfold f; fun_prop) hg hx ho le_rfl certs
+  refine ⟨D,?_⟩
+  filter_upwards [hd] with V hV
+  obtain ⟨hv,ex,hi⟩ := hV
+  refine ⟨hv,ex,fun π hp => ⟨(hi π hp).1,?_⟩⟩
+  have hb := (hi π hp).2
+  rw [zero_add] at hb
+  exact (le_abs_self _).trans hb
 
 end CRNT.Examples.OpenRobustness
