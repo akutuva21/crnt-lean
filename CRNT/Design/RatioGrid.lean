@@ -127,11 +127,11 @@ theorem grid_iff (p : MvPolynomial U ℝ) (n : ℕ) :
   exact hmin (by simpa using grid_mem n k (by exact_mod_cast hk') j)
 
 /-- Its zeros encode a common zero of F at which p does not vanish. -/
-def violation (F : U → MvPolynomial U ℝ) (p : MvPolynomial U ℝ) :
+def violation {I : Type} [Fintype I] (F : I → MvPolynomial U ℝ) (p : MvPolynomial U ℝ) :
     MvPolynomial (Option U) ℝ :=
   (X none * rename some p - 1) ^ 2 + ∑ i, (rename some (F i)) ^ 2
 
-theorem exhaustive (F : U → MvPolynomial U ℝ) (p : MvPolynomial U ℝ) :
+theorem exhaustive {I : Type} [Fintype I] (F : I → MvPolynomial U ℝ) (p : MvPolynomial U ℝ) :
     (∀ n, GridCheck (violation F p) n) ↔
     ∀ x : U → ℝ, (∀ i, eval x (F i) = 0) → eval x p = 0 := by
   simp only [grid_iff, violation, map_add, map_pow, map_sub, map_mul, eval_X,

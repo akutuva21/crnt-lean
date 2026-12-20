@@ -201,6 +201,7 @@ the namespace `CRNT.RatioClosure.RealCertificate`.
 | Result | What Lean proves | Limitation |
 |---|---|---|
 | [`reference_free`](../CRNT/Design/RatioGrid.lean) | An unconditional equivalence expressed entirely with grids and polynomial bounds | Infinitely many radii and unbounded resolution |
+| [Finite completeness for specific classes](#finite-completeness-in-lean) | One species, algebraic systems, polynomial graphs and the squares example | Existence of identities gives no search bound |
 | [`certificate_iff`](../CRNT/Design/RealRatioCertificate.lean) | Reduction to existence of a finite real radical identity and absence of an infeasibility identity | Assumes two instances of the real Nullstellensatz |
 | [`weighted` and `of_cross`](../CRNT/Design/RealRatioCertificate.lean) | Concrete identities imply cross equality, and feasibility gives a fixed ratio | The executable search uses a limited set of templates |
 
@@ -248,6 +249,84 @@ single-copy cube must have **no** successful grid check at any resolution.
 This is stronger than a failed check at one k. The theorem gives no finite
 global stopping rule. The grid argument is independent of the real
 Nullstellensatz and is not the algorithm used by the CLI.
+
+### Finite completeness in Lean
+
+A certificate is a finite polynomial identity. The following results use
+no real Nullstellensatz assumption. They establish existence of identities,
+without an effective bound on the exponent, degrees, or number of squares.
+They also leave the solver's template search separate from the existence proof.
+
+| Lean result | Scope |
+|---|---|
+| [`univariate`](../CRNT/Design/RealTransfer.lean) | Real Nullstellensatz for one variable and any finite family, including the all-zero family |
+| [`algebraic_nullstellensatz`](../CRNT/Design/RealSpecialization.lean) | Every coordinate is integral over ℝ in the quotient by the generated ideal. A finite-dimensional quotient suffices, including nonreduced quotients. |
+| [`graph`](../CRNT/Design/RealHypersurface.lean) | Equations xᵢ = rᵢ(y) for arbitrary real polynomials and free parameters y. The more general `chart` allows a different polynomial parametrization for each field point. |
+| [`one_species`](../CRNT/Design/RealTransfer.lean) | Every one-species network and every pair of complexes. The two-copy positivity lift uses four variables, so this needs more than the one-variable theorem. |
+| [`finite_ratio` and `finite_exclusion`](../CRNT/Design/RealSpecialization.lean) | Every network satisfying the single-copy condition `PositiveAlgebraic` below |
+
+For the network theorems, nonvacuous robustness is equivalent to the
+conjunction of two statements. The two-copy cross polynomial has a certificate,
+and the single-copy lifted system has **no** certificate for 1. The latter is
+a negative condition. The equivalence alone does not turn a failed finite
+search into a proof of feasibility. A positive solution or a separate
+existence theorem still suffices for the constructive direction.
+
+`PositiveAlgebraic` asks for integral coordinates only at solutions of the
+balances with xᵢuᵢ² = 1 in domains over ℝ where a² + b² = 0 forces a = 0.
+The two-square property is all that this part of the proof needs. It is
+weaker than formal reality, which concerns arbitrary finite sums of squares.
+The hypothesis quantifies over domain-valued solutions. Counting the real
+solutions of the ODE alone does not discharge it.
+
+In the [squares network](../CRNT/Examples/RealRatioSquares.lean) the first
+balance polynomial is x((x − 1)² + (y − 1)²), and the second vanishes.
+Every point (0,y) solves the polynomial equations. The positive lift makes
+x invertible, so the two-square property forces x = y = 1. Lean verifies
+the polynomial directly against the reactions, proves feasibility and
+derives `every_ratio` for arbitrary complexes. This goes beyond the two
+individual species queries replayed by the CLI.
+
+### The remaining general real Nullstellensatz problem
+
+The formalization splits algebraic separation from specialization to ℝ.
+The [real Nullstellensatz](https://www.mi.uni-koeln.de/opt/wp-content/uploads/2015/06/laurent_vallentin_sdo_2012_05.pdf#page=222)
+is a classical result. The gap here is in its Lean formalization.
+
+1. [`real_prime_iff`](../CRNT/Design/RealPrime.lean) proves that p has a
+   certificate precisely when every real prime containing the equations
+   contains p. In the absence of a certificate, maximize an ideal disjoint
+   from the multiplicative set of expressions p^(2m) + sums of squares.
+   If a² + s lies in this ideal with s a sum of squares, adjoining a would
+   give an expression u = v + ab in the multiplicative set, with v in the
+   ideal. Then u² + b²s belongs to both, a contradiction.
+2. [`field_iff`](../CRNT/Design/RealTransfer.lean) passes to the fraction
+   field of the separating quotient. Clearing denominators proves it is
+   formally real. Thus certificates are exactly validity over **all formally
+   real field extensions** of ℝ. In the algebraic case
+   [`scalar_of_integral`](../CRNT/Design/RealSpecialization.lean) embeds the
+   integral closure of ℝ into ℂ. A nonreal element would violate the two-square
+   property, so every integral coordinate is a real scalar.
+3. [`all_iff_weak`](../CRNT/Design/RealHypersurface.lean) reduces arbitrary
+   finite families to one polynomial V using the inverse variable from the
+   grid argument. `weak_iff_point` asks for a real zero whenever V has a
+   zero in a formally real extension.
+4. [`rational_transfer`](../CRNT/Design/RationalSpecialization.lean) specializes
+   rational-function solutions by choosing real parameters away from finitely
+   many denominator zeros and the target numerator zero. It handles a finite
+   family and preserves a specified inequation.
+5. In the same file, `all_iff_branch` proves the remaining case equivalent
+   to the full theorem. Choose a transcendence basis S of the extension.
+   The finitely many coordinates generate a finite separable extension of
+   ℝ(S), so one primitive element α suffices. The rational case α ∈ ℝ(S)
+   is proved. **`BranchTransfer` for α outside ℝ(S) remains open in this
+   development.** It asks for a real zero of the single polynomial, without
+   requiring the whole extension to embed into ℝ.
+
+A next step would be to specialize the minimal polynomial of α while
+preserving a real root and avoiding the finitely many bad denominators.
+Avoiding denominator zeros alone does not establish the real-root condition.
+For instance the specialized equation α² = t has no real root at t = −1.
 
 ### Search for independently checkable proofs
 

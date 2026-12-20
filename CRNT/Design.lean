@@ -33,7 +33,12 @@ import CRNT.Design.OutputCompleteClosure
 import CRNT.Design.PositiveFactor
 import CRNT.Design.RatioClosure
 import CRNT.Design.RatioGrid
+import CRNT.Design.RationalSpecialization
+import CRNT.Design.RealHypersurface
+import CRNT.Design.RealPrime
 import CRNT.Design.RealRatioCertificate
+import CRNT.Design.RealSpecialization
+import CRNT.Design.RealTransfer
 import CRNT.Design.ShinarFeinbergCrossClass
 import CRNT.Design.ShinarFeinbergTheorem
 import CRNT.Design.ShinarFeinbergTreeFormula

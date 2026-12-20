@@ -2,6 +2,9 @@ import CRNT.Design.ActivityRows
 import CRNT.Design.AffineRatioClosure
 import CRNT.Design.ComplexCorank
 import CRNT.Design.RatioGrid
+import CRNT.Design.RealHypersurface
+import CRNT.Design.RationalSpecialization
+import CRNT.Examples.RealRatioSquares
 import CRNT.Examples.RatioClosure
 import CRNT.Examples.RatioIncompleteness
 
@@ -287,3 +290,75 @@ example : Certificate (fun _ : Fin 1 => (X 0 - C 1 : MvPolynomial (Fin 1) ℝ) ^
     (X 0 - C 1) := by
   refine ⟨1, 0, fun _ => 0, fun _ => 1, ?_⟩
   simp
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.separate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.separate
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.real_prime_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.real_prime_iff
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.scalar_of_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.scalar_of_integral
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.algebraic_nullstellensatz' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.algebraic_nullstellensatz
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.positive_nullstellensatz' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.positive_nullstellensatz
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.finite_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.finite_exclusion
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.finite_ratio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.finite_ratio
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.field_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.field_iff
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.nullstellensatz_iff_transfer' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.nullstellensatz_iff_transfer
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.univariate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.univariate
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.one_species' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.one_species
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.all_iff_weak' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.all_iff_weak
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.weak_iff_point' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.weak_iff_point
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.graph' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.graph
+
+/-- info: 'CRNT.Examples.RealRatioSquares.every_ratio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.RealRatioSquares.every_ratio
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.rational_transfer' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.rational_transfer
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.weak_iff_branch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.weak_iff_branch
+
+/-- info: 'CRNT.RatioClosure.RealCertificate.all_iff_branch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.RatioClosure.RealCertificate.all_iff_branch
