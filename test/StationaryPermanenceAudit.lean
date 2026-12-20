@@ -1,5 +1,5 @@
 import CRNT.Stochastic.StationaryPermanence.ConservativeStationary
-import CRNT.Stochastic.StationaryPermanence.DiscountedBalance
+import CRNT.Stochastic.StationaryPermanence.GeneralStationary
 
 /-!
 # Axiom audit and concrete non-vacuity tests for exponential stationary permanence
@@ -37,6 +37,9 @@ open CRNT CRNT.Network CRNT.Network.StationaryPermanence
 #print axioms CRNT.Network.StationaryPermanence.hasSum_one_of_discounted_resetRows
 #print axioms CRNT.Network.StationaryPermanence.exists_unique_stationary_of_resetRows
 #print axioms CRNT.Network.StationaryPermanence.general_stationary_permanence_of_resetRows
+#print axioms CRNT.Network.StationaryPermanence.resetRowsHypothesis_of_weaklyReversible
+#print axioms CRNT.Network.StationaryPermanence.general_stationary_permanence_network
+#print axioms CRNT.Network.StationaryPermanence.general_stationary_permanence
 
 namespace StationaryPermanenceAudit
 
@@ -129,5 +132,67 @@ private def threeSpeciesRates : threeSpeciesNet.RateConstants :=
 theorem threeSpecies_target : Target threeSpeciesNet threeSpeciesRates :=
   conservative_stationary_permanence (Fin 3) threeSpeciesNet threeSpecies_weaklyReversible
     threeSpecies_conservative threeSpeciesRates
+
+/-- Example 3: Unbounded 1-species Schlögl-type weakly reversible network
+`0 ⇌ A`, `2A ⇌ 3A` with incompatible equilibrium ratios (rates `1, 2, 3, 1`). -/
+private def schloglNet : Network (Fin 1) where
+  R := Fin 4
+  fintypeR := inferInstance
+  decEqR := inferInstance
+  reaction
+    | 0 => ⟨fun _ => 0, fun _ => 1⟩
+    | 1 => ⟨fun _ => 1, fun _ => 0⟩
+    | 2 => ⟨fun _ => 2, fun _ => 3⟩
+    | 3 => ⟨fun _ => 3, fun _ => 2⟩
+
+private theorem schlogl_weaklyReversible : schloglNet.WeaklyReversible := by
+  intro r
+  fin_cases r
+  · exact Relation.ReflTransGen.single ⟨(1 : Fin 4), rfl, rfl⟩
+  · exact Relation.ReflTransGen.single ⟨(0 : Fin 4), rfl, rfl⟩
+  · exact Relation.ReflTransGen.single ⟨(3 : Fin 4), rfl, rfl⟩
+  · exact Relation.ReflTransGen.single ⟨(2 : Fin 4), rfl, rfl⟩
+
+private def schloglRates : schloglNet.RateConstants :=
+  ⟨fun (r : Fin 4) => match r with | 0 => 1 | 1 => 2 | 2 => 3 | 3 => 1,
+    fun r => by fin_cases r <;> norm_num⟩
+
+/-- Unconditional instantiation of `general_stationary_permanence` on the unbounded Schlögl network. -/
+theorem schlogl_target : Target schloglNet schloglRates :=
+  general_stationary_permanence (Fin 1) schloglNet schlogl_weaklyReversible schloglRates
+
+/-- Example 4: Coupled 2-species unbounded weakly reversible network
+`0 ⇌ A`, `A + B ⇌ 2B`, `B ⇌ 2A` on `Fin 2` (`0 = A, 1 = B`). -/
+private def coupledUnboundedNet : Network (Fin 2) where
+  R := Fin 6
+  fintypeR := inferInstance
+  decEqR := inferInstance
+  reaction
+    | 0 => ⟨fun _ => 0, basisComplex 0⟩
+    | 1 => ⟨basisComplex 0, fun _ => 0⟩
+    | 2 => ⟨fun _ => 1, fun i => if i = 1 then 2 else 0⟩
+    | 3 => ⟨fun i => if i = 1 then 2 else 0, fun _ => 1⟩
+    | 4 => ⟨basisComplex 1, fun i => if i = 0 then 2 else 0⟩
+    | 5 => ⟨fun i => if i = 0 then 2 else 0, basisComplex 1⟩
+
+private theorem coupledUnbounded_weaklyReversible : coupledUnboundedNet.WeaklyReversible := by
+  intro r
+  fin_cases r
+  · exact Relation.ReflTransGen.single ⟨(1 : Fin 6), rfl, rfl⟩
+  · exact Relation.ReflTransGen.single ⟨(0 : Fin 6), rfl, rfl⟩
+  · exact Relation.ReflTransGen.single ⟨(3 : Fin 6), rfl, rfl⟩
+  · exact Relation.ReflTransGen.single ⟨(2 : Fin 6), rfl, rfl⟩
+  · exact Relation.ReflTransGen.single ⟨(5 : Fin 6), rfl, rfl⟩
+  · exact Relation.ReflTransGen.single ⟨(4 : Fin 6), rfl, rfl⟩
+
+private def coupledUnboundedRates : coupledUnboundedNet.RateConstants :=
+  ⟨fun (r : Fin 6) => match r with | 0 => 1 | 1 => 2 | 2 => 1 | 3 => 3 | 4 => 2 | 5 => 1,
+    fun r => by fin_cases r <;> norm_num⟩
+
+/-- Unconditional instantiation of `general_stationary_permanence` on the coupled 2-species
+unbounded network. -/
+theorem coupledUnbounded_target : Target coupledUnboundedNet coupledUnboundedRates :=
+  general_stationary_permanence (Fin 2) coupledUnboundedNet
+    coupledUnbounded_weaklyReversible coupledUnboundedRates
 
 end StationaryPermanenceAudit
