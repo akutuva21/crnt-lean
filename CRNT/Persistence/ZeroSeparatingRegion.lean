@@ -725,15 +725,16 @@ theorem exists_zsh (hn : 1 ≤ n) (H : Finset (Fin n → ℝ))
   obtain ⟨b, R', η, h1, h2, h3, h4, -, h5⟩ := h δ M hM x₀ hx₀
   exact ⟨ι, hF, hN, a, b, R', η, h1, h2, h3, h4, h5⟩
 
-/-- **Polynomial-scale zero-separating family.** There is a fixed exponent `C₁ > 0` depending only
-on `H` and `n` such that for any slack `δ` and all sufficiently large `Λ ≥ Λ₀`, the scale
-`ε = Λ ^ (-C₁)` makes the zero-separating region valid in the box `x ≤ 2 * Λ`.  Its floor is
-therefore `ε ^ eexp H 0 = Λ ^ (-C₁ * eexp H 0)`, a fixed negative power of `Λ`. -/
-theorem exists_zsh_poly (hn : 1 ≤ n) (H : Finset (Fin n → ℝ))
+/-- **Polynomial-scale zero-separating family** (exposing monotonicity and continuity of `bf` on
+`(0, ∞)` and strict positivity of `fdot (a i)` on the positive orthant). -/
+theorem exists_zsh_poly_family (hn : 1 ≤ n) (H : Finset (Fin n → ℝ))
     (hsym : ∀ h ∈ H, ∀ ρ : Equiv.Perm (Fin n), h ∘ ρ ∈ H) :
     ∃ (ι : Type) (_ : Fintype ι) (_ : Nonempty ι) (a : ι → Fin n → ℝ)
       (bf : ℝ → ι → ℝ) (C₁ : ℝ),
       0 < C₁ ∧
+      (∀ i, MonotoneOn (fun ε => bf ε i) (Set.Ioi 0)) ∧
+      (∀ i, ContinuousOn (fun ε => bf ε i) (Set.Ioi 0)) ∧
+      (∀ i (x : Fin n → ℝ), (∀ q, 0 < x q) → 0 < fdot (a i) x) ∧
       ∀ (δ : ℝ), ∃ Λ₀ : ℝ, 1 ≤ Λ₀ ∧ ∀ Λ : ℝ, Λ₀ ≤ Λ →
         let ε := Λ ^ (-C₁)
         0 < ε ∧ ε < 1 ∧
@@ -763,7 +764,21 @@ theorem exists_zsh_poly (hn : 1 ≤ n) (H : Finset (Fin n → ℝ))
     have : 0 ≤ ∑ m ∈ range n, 1 / eexp H (m + 1) :=
       sum_nonneg fun m _ => div_nonneg zero_le_one (eexp_pos H (m + 1)).le
     linarith
-  refine ⟨ι, inferInstance, hnon, a, fun ε i => facetB H ε i.1 (Pof i), C₁, hC₁pos, fun δ => ?_⟩
+  refine ⟨ι, inferInstance, hnon, a, fun ε i => facetB H ε i.1 (Pof i), C₁, hC₁pos,
+    fun i => facetB_monotoneOn H _ _ (hPof i), fun i => facetB_continuousOn H _ _, ?_, fun δ => ?_⟩
+  · intro i x hx
+    obtain ⟨m, k, pm⟩ := i
+    rw [hadot]
+    have hm := m.isLt
+    have hP := hPof ⟨m, k, pm⟩
+    simp only at hP ⊢
+    rw [facetN, fdot_levelNormal m hm _ rfl]
+    have hz0 : 0 < tailZ n m (x ∘ pm.symm) 0 := tailZ_pos (fun q => hx _) _ _
+    have hsum : 0 ≤ ∑ l ∈ range m, leafB (pk H m).t 0 (fun _ => 1) (Pof ⟨m, k, pm⟩) l *
+        tailZ n m (x ∘ pm.symm) (l + 1) := by
+      refine sum_nonneg fun l hl => mul_nonneg ?_ (tailZ_pos (fun q => hx _) _ _).le
+      exact (leafB_mem _ _ 0 _ (pk H m).hGP _ hP l (by omega) (by simp at hl; omega)).1
+    linarith
   have htend : Tendsto (fun Λ : ℝ => Λ ^ (-C₁)) atTop (𝓝[>] (0 : ℝ)) := by
     refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
       (tendsto_rpow_neg_atTop hC₁pos) ?_
@@ -983,6 +998,25 @@ theorem exists_zsh_poly (hn : 1 ≤ n) (H : Finset (Fin n → ℝ))
     have hre : ∑ q, (h ∘ pm.symm) q * log (y q) = ∑ q, h q * log (x q) :=
       Equiv.sum_comp pm.symm (fun q => h q * log (x q))
     linarith [hre]
+
+theorem exists_zsh_poly (hn : 1 ≤ n) (H : Finset (Fin n → ℝ))
+    (hsym : ∀ h ∈ H, ∀ ρ : Equiv.Perm (Fin n), h ∘ ρ ∈ H) :
+    ∃ (ι : Type) (_ : Fintype ι) (_ : Nonempty ι) (a : ι → Fin n → ℝ)
+      (bf : ℝ → ι → ℝ) (C₁ : ℝ),
+      0 < C₁ ∧
+      ∀ (δ : ℝ), ∃ Λ₀ : ℝ, 1 ≤ Λ₀ ∧ ∀ Λ : ℝ, Λ₀ ≤ Λ →
+        let ε := Λ ^ (-C₁)
+        0 < ε ∧ ε < 1 ∧
+        (∀ μ : ℝ, 0 < μ → (∀ m, m < n → ε ^ eexp H m < μ / 2) →
+          ∀ x₀ : Fin n → ℝ, (∀ q, μ ≤ x₀ q) → ∀ i, bf ε i ≤ fdot (a i) x₀) ∧
+        (∀ x, (∀ i, bf ε i ≤ fdot (a i) x) → ∀ q, ε ^ eexp H 0 ≤ x q) ∧
+        (∀ x, (∀ i, bf ε i - ε ^ eexp H 0 / 2 ≤ fdot (a i) x) → ∀ q, ε ^ eexp H 0 / 2 ≤ x q) ∧
+        (∀ σ, 0 ≤ σ → σ ≤ ε ^ eexp H 0 / 2 → ∀ x : Fin n → ℝ, (∀ q, 0 < x q) →
+          (∀ q, x q ≤ 2 * Λ) →
+          (∀ i, bf ε i - σ ≤ fdot (a i) x) → ∀ i, fdot (a i) x = bf ε i - σ →
+          ∀ h ∈ H, fdot (a i) h < 0 → δ ≤ ∑ q, h q * log (x q)) := by
+  obtain ⟨ι, hF, hN, a, bf, C₁, hC₁, _, _, _, h⟩ := exists_zsh_poly_family hn H hsym
+  exact ⟨ι, hF, hN, a, bf, C₁, hC₁, h⟩
 
 end Persistence
 end CRNT

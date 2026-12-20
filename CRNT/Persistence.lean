@@ -27,6 +27,7 @@ import CRNT.Persistence.UniformFieldBound
 import CRNT.Persistence.VariableRateFloor
 import CRNT.Persistence.WeaklyReversibleField
 import CRNT.Persistence.WeaklyReversibleFloor
+import CRNT.Persistence.WeaklyReversiblePermanence
 
 /-!
 # `CRNT.Persistence`
